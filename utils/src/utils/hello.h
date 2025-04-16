@@ -3,6 +3,12 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <commons/collections/list.h>
+#include <commons/log.h>
+#include <commons/config.h>
+#include <errno.h>
+#include <string.h>
+#include <netdb.h>
 
 /**
 * @brief Imprime un saludo por consola
@@ -10,5 +16,7 @@
 * @return No devuelve nada
 */
 void saludar(char* quien);
+t_log *iniciar_logger(char* nombre_log, char*nombre_proceso);
+t_config* iniciar_config(t_log *logger);
 
 #endif
