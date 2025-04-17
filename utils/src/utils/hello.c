@@ -4,37 +4,38 @@ void saludar(char* quien) {
     printf("Hola desde %s!!\n", quien);
 }
 
+/*Esta función crea un archivo .log recibiendo como parametro el nombre que recibira dicho archivo y
+el nombre del proceso. Esto con el objetivo de poder reutilizar la función en los distintos modulos*/
 t_log *iniciar_logger(char* nombre_log, char*nombre_proceso){
     t_log *nuevo_logger = log_create(nombre_log, nombre_proceso, true, LOG_LEVEL_DEBUG);
     if (nuevo_logger == NULL) {
         perror("Error al crear el logger\n");
-        exit(EXIT_FAILURE);
+        abort();
     }
     return nuevo_logger;
 }
 
-t_config* iniciar_config(t_log *logger){
+/*Esta función crea un config y se puede reutilizar en los distintos modulos*/
+t_config* iniciar_config(char* nombre_config, t_log *logger){
 	t_config* nuevo_config;
 
-    char *config_path = "kernel.cfg";
-
     while (true) {
-        nuevo_config = config_create(config_path);
+        nuevo_config = config_create(nombre_config);
 
         if (nuevo_config == NULL) {
 
             if (errno != ENOENT) {
                 // El error no es porque el archivo no exista, sino que puede ser por otra causa.
                 log_error(logger, "ERROR config_create: %s", strerror(errno));
-                exit(EXIT_FAILURE);
+                abort();
             }
 
             // El error es porque el archivo no existe (No such file or directory)
             // Crear un archivo vacío y reintentar.
-            FILE *fd = txt_open_for_append(config_path);
+            FILE *fd = txt_open_for_append(nombre_config);
             if (fd == NULL) {
-                perror(config_path);
-                exit(EXIT_FAILURE);
+                perror(nombre_config);
+                abort();
             }
             txt_close_file(fd);
         }

@@ -17,6 +17,6 @@
 */
 void saludar(char* quien);
 t_log *iniciar_logger(char* nombre_log, char*nombre_proceso);
-t_config* iniciar_config(t_log *logger);
+t_config* iniciar_config(char* nombre_config, t_log* logger);
 
 #endif
