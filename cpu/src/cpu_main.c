@@ -5,9 +5,19 @@ int main(int argc, char* argv[]) {
 
     iniciar_logger("cpu.log", "CPU");
     t_config *config = iniciar_config("cpu.cfg");
+    
+    //Conexión a Kernel
+    char* ip_kernel = config_get_string_value(config, "IP_KERNEL");
+    char* puerto_kernel = config_get_string_value(config, "PUERTO_KERNEL_DISPATCH");
+    t_socket socket_cliente_kernel = crear_socket_cliente(ip_kernel, puerto_kernel);
+    saludo_como_cliente(socket_cliente_kernel, "Hola Kernel, soy la CPU");
 
-    t_socket socket_cliente = crear_socket_cliente("127.0.0.1", "4444");
-    enviar_string(socket_cliente, "Hola pepe, aguante boca!\n");
+
+    /*Conexión a Memoria
+    char* ip_memoria = config_get_string_value(config, "IP_MEMORIA"); 
+    char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA"); 
+    t_socket socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
+    enviar_string(socket_cliente_memoria, "Hola Memoria, soy la CPU\n");*/
 
     log_destroy(logger);
     config_destroy(config);

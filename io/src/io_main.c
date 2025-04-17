@@ -3,8 +3,13 @@
 int main(int argc, char* argv[]) {
     saludar("io");
 
-    t_log *logger = iniciar_logger("io.log","CPU");
-    t_config *config = iniciar_config("io.cfg", logger);
+    iniciar_logger("io.log","IO");
+    t_config *config = iniciar_config("io.cfg");
+    const char* ip_kernel = config_get_string_value(config, "IP_KERNEL");
+    const char* puerto_kernel = config_get_string_value(config, "PUERTO_KERNEL");
+
+    t_socket socket_cliente = crear_socket_cliente(ip_kernel, puerto_kernel);
+    saludo_como_cliente(socket_cliente, "Hola Kernel, soy el modulo IO");
     
     log_destroy(logger);
     config_destroy(config);
