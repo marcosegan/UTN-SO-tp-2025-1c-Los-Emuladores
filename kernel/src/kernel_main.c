@@ -15,9 +15,9 @@ int main(int argc, char* argv[]) {
     char mensaje[tamanio_maximo];
     ssize_t bytes_recibidos = recv(socket_conexion, mensaje, tamanio_maximo, 0);
     if (bytes_recibidos == -1) {
-        log_error(logger, "...");
+        log_error(logger, "Error al recibir datos");
     }
-    printf(mensaje);
+    printf("%s", mensaje);
 
     log_destroy(logger);
     config_destroy(config);

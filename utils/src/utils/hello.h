@@ -3,10 +3,12 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <utils/sockets.h>
 #include <commons/collections/list.h>
 #include <commons/log.h>
 #include <commons/config.h>
 #include <commons/txt.h>
+#include <commons/string.h>
 #include <errno.h>
 #include <string.h>
 #include <netdb.h>
@@ -19,10 +21,11 @@ extern t_log *logger;
 * @return No devuelve nada
 */
 void saludar(char* quien);
+/*
+ * El logger se utiliza en todo el código y debe iniciarse antes que lo
+ * demás con esta función
+ */
 void iniciar_logger(char* nombre_log, char*nombre_proceso);
 t_config* iniciar_config(char* nombre_config);
-
-typedef int t_socket;
-t_socket crear_socket(const char *ip, const char *puerto);
 
 #endif

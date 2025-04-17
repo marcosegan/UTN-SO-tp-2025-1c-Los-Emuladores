@@ -1,6 +1,6 @@
-#include <utils/sockets.h>
+#include <utils/hello.h>
 
-t_socket crear_socket_servidor(char* puerto){
+t_socket crear_socket_servidor(char* puerto) {
     struct addrinfo hints = {
         .ai_family = AF_INET,
         .ai_socktype = SOCK_STREAM,
@@ -8,7 +8,7 @@ t_socket crear_socket_servidor(char* puerto){
     }, *server_info;
 
     int error = getaddrinfo(NULL, puerto, &hints, &server_info);
-    
+
     if(error != 0){
         log_error(logger, "ERROR getaddrinfo en servidor");
         abort();
@@ -26,7 +26,7 @@ t_socket crear_socket_servidor(char* puerto){
     }
 
     error = setsockopt(fd_escucha, SOL_SOCKET, SO_REUSEPORT, &(int){1}, sizeof(int));
-     
+
     error = bind(fd_escucha, server_info->ai_addr, server_info->ai_addrlen);
     if(error != 0){
         log_error(logger, "ERROR al bindear socket");
@@ -38,13 +38,13 @@ t_socket crear_socket_servidor(char* puerto){
         log_error(logger, "ERROR al poner a escuchar socket");
         abort();
     }
-    
+
     freeaddrinfo(server_info);
      return fd_escucha;
 }
 
-t_socket aceptar_cliente(int fd_escucha){
-    int fd_conexion = accept(fd_escucha, NULL, NULL); 
+t_socket aceptar_cliente(t_socket fd_escucha) {
+    t_socket fd_conexion = accept(fd_escucha, NULL, NULL);
     if (fd_conexion == -1){
         log_error(logger, "ERROR al aceptar cliente");
         abort();
@@ -52,7 +52,7 @@ t_socket aceptar_cliente(int fd_escucha){
     return fd_conexion;
 }
 
-t_socket crear_socket_cliente(const char *ip, const char *puerto){
+t_socket crear_socket_cliente(const char *ip, const char *puerto) {
     struct addrinfo hints = {
         .ai_family = AF_INET,
         .ai_socktype = SOCK_STREAM
@@ -76,4 +76,11 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto){
 
     freeaddrinfo(server_info);
     return fd_conexion;
+}
+
+void enviar_string(t_socket socket_conexion, char *mensaje) {
+    ssize_t bytes_enviados = send(socket_conexion, mensaje, string_length(mensaje), 0);
+    if (bytes_enviados == -1) {
+        log_error(logger, "Error al enviar datos");
+    }
 }
