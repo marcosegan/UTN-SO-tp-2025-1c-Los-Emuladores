@@ -1,0 +1,79 @@
+#include <utils/sockets.h>
+
+t_socket crear_socket_servidor(char* puerto){
+    struct addrinfo hints = {
+        .ai_family = AF_INET,
+        .ai_socktype = SOCK_STREAM,
+        .ai_flags = AI_PASSIVE
+    }, *server_info;
+
+    int error = getaddrinfo(NULL, puerto, &hints, &server_info);
+    
+    if(error != 0){
+        log_error(logger, "ERROR getaddrinfo en servidor");
+        abort();
+    }
+
+    t_socket fd_escucha = socket(
+        server_info->ai_family,
+        server_info->ai_socktype,
+        server_info->ai_protocol
+    );
+
+    if (fd_escucha == -1){
+        log_error(logger, "ERROR al crear socket");
+        abort();
+    }
+
+    error = setsockopt(fd_escucha, SOL_SOCKET, SO_REUSEPORT, &(int){1}, sizeof(int));
+     
+    error = bind(fd_escucha, server_info->ai_addr, server_info->ai_addrlen);
+    if(error != 0){
+        log_error(logger, "ERROR al bindear socket");
+        abort();
+    }
+
+    error = listen(fd_escucha, SOMAXCONN);
+    if(error != 0){
+        log_error(logger, "ERROR al poner a escuchar socket");
+        abort();
+    }
+    
+    freeaddrinfo(server_info);
+     return fd_escucha;
+}
+
+t_socket aceptar_cliente(int fd_escucha){
+    int fd_conexion = accept(fd_escucha, NULL, NULL); 
+    if (fd_conexion == -1){
+        log_error(logger, "ERROR al aceptar cliente");
+        abort();
+    }
+    return fd_conexion;
+}
+
+t_socket crear_socket_cliente(const char *ip, const char *puerto){
+    struct addrinfo hints = {
+        .ai_family = AF_INET,
+        .ai_socktype = SOCK_STREAM
+    }
+    , *server_info;
+
+    int error = getaddrinfo(ip, puerto, &hints, &server_info);
+
+    if (error != 0) {
+        log_error(logger, "ERROR getaddrinfo en cliente");
+        abort();
+    }
+
+    t_socket fd_conexion = socket(
+            server_info->ai_family,
+            server_info->ai_socktype,
+            server_info->ai_protocol
+        );
+
+    error = connect(fd_conexion, server_info->ai_addr, server_info->ai_addrlen);
+
+    freeaddrinfo(server_info);
+    return fd_conexion;
+}
