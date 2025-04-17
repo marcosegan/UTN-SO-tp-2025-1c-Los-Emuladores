@@ -6,9 +6,12 @@
 #include <commons/collections/list.h>
 #include <commons/log.h>
 #include <commons/config.h>
+#include <commons/txt.h>
 #include <errno.h>
 #include <string.h>
 #include <netdb.h>
+
+extern t_log *logger;
 
 /**
 * @brief Imprime un saludo por consola
@@ -16,7 +19,10 @@
 * @return No devuelve nada
 */
 void saludar(char* quien);
-t_log *iniciar_logger(char* nombre_log, char*nombre_proceso);
-t_config* iniciar_config(char* nombre_config, t_log* logger);
+void iniciar_logger(char* nombre_log, char*nombre_proceso);
+t_config* iniciar_config(char* nombre_config);
+
+typedef int t_socket;
+t_socket crear_socket(const char *ip, const char *puerto);
 
 #endif
