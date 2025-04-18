@@ -96,17 +96,46 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
         abort();
     }
 
-    error = connect(fd_conexion, server_info->ai_addr, server_info->ai_addrlen);
-    if (error != 0) {
-        log_error(
-            logger, "ERROR connect en cliente: %s [ip=%s puerto=%s]",
-            strerror(errno), ip, puerto
-        );
-        abort();
-    }
+    /* Esperar a que el servidor inicie para conectarse.
+     *
+     * O más precisamente, intentar conectarse a la dirección reiteradamente
+     * hasta que esta tenga un servidor escuchando.
+     */
+    while (true) {
 
-    freeaddrinfo(server_info);
-    return fd_conexion;
+        error = connect(fd_conexion, server_info->ai_addr, server_info->ai_addrlen);
+
+        if (error != 0) {
+            if (errno == ECONNREFUSED) {
+                // Nadie está escuchando en este puerto. Reintentar
+                log_debug(
+                    logger, "ERROR en cliente: ¿El server no está en listen? Reintentando [ip=%s puerto=%s]",
+                    ip, puerto
+                );
+
+                /* Esperar antes de reintentar.
+                 *
+                 * Esta línea podría quitarse sin problemas pero no quiero que
+                 * reintente miles de veces por segundo (o más) y se llene la
+                 * consola de logs.
+                 *
+                 * Sin esto, el archivo .log también alcanzaría cien mil líneas
+                 * del mismo error en cuestión de segundos (sin exagerar).
+                 */
+                sleep(1);
+
+                continue;
+            }
+
+            log_error(
+                logger, "ERROR connect en cliente: %s [ip=%s puerto=%s]",
+                strerror(errno), ip, puerto
+            );
+            abort();
+        }
+        freeaddrinfo(server_info);
+        return fd_conexion;
+    }
 }
 
 //Funciones para enviar y recibir mensajes entre modulos, utilizando serialización:

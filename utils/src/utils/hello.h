@@ -12,6 +12,7 @@
 #include <errno.h>
 #include <string.h>
 #include <netdb.h>
+#include <unistd.h>
 
 extern t_log *logger;
 

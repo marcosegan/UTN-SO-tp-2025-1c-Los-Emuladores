@@ -1,8 +1,3 @@
-//Orden de ejecución:
-// 1) Memoria
-// 2) Kernel
-// 3) CPU
-// 4) IO
 #include <utils/hello.h>
 
 int main(int argc, char* argv[]) {
