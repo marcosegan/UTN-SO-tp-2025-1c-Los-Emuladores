@@ -1,3 +1,8 @@
+//Orden de ejecución:
+// 1) Memoria
+// 2) Kernel
+// 3) CPU
+// 4) IO
 #include <utils/hello.h>
 
 int main(int argc, char* argv[]) {
@@ -13,11 +18,11 @@ int main(int argc, char* argv[]) {
     saludo_como_cliente(socket_cliente_kernel, "Hola Kernel, soy la CPU");
 
 
-    /*Conexión a Memoria
+    //Conexión a Memoria
     char* ip_memoria = config_get_string_value(config, "IP_MEMORIA"); 
     char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA"); 
     t_socket socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
-    enviar_string(socket_cliente_memoria, "Hola Memoria, soy la CPU\n");*/
+    saludo_como_cliente(socket_cliente_memoria, "Hola Memoria, soy la CPU\n");
 
     log_destroy(logger);
     config_destroy(config);

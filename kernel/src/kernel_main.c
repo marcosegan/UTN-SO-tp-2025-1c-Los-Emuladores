@@ -1,9 +1,12 @@
+//Orden de ejecución:
+// 1) Memoria
+// 2) Kernel
+// 3) CPU
+// 4) IO
 #include <utils/hello.h>
-
 
 int main(int argc, char* argv[]) {
     saludar("kernel");
-    t_list *lista = list_create();
 
     iniciar_logger("kernel.log","KERNEL");
     t_config *config = iniciar_config("kernel.cfg");

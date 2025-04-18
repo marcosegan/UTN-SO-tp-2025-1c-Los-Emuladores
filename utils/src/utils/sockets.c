@@ -1,5 +1,6 @@
 #include <utils/hello.h>
 
+//Se crea el socket de servidor y se realizan las funciones socket(), bind() y listen()
 t_socket crear_socket_servidor(char* puerto) {
     struct addrinfo hints = {
         .ai_family = AF_INET,
@@ -55,6 +56,7 @@ t_socket crear_socket_servidor(char* puerto) {
     return fd_escucha;
 }
 
+//Se crea el socket de conexión, se realiza la función accept()
 t_socket aceptar_cliente(t_socket fd_escucha) {
     t_socket fd_conexion = accept(fd_escucha, NULL, NULL);
     if (fd_conexion == -1){
@@ -64,6 +66,7 @@ t_socket aceptar_cliente(t_socket fd_escucha) {
     return fd_conexion;
 }
 
+//Se crea el socket de cliente, se realizan las funciones socket() y connect()
 t_socket crear_socket_cliente(const char *ip, const char *puerto) {
     struct addrinfo hints = {
         .ai_family = AF_INET,
@@ -105,6 +108,8 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
     freeaddrinfo(server_info);
     return fd_conexion;
 }
+
+//Funciones para enviar y recibir mensajes entre modulos, utilizando serialización:
 
 void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaje cantidad_bytes) {
     ssize_t bytes_enviados = send(socket_conexion, bytes, cantidad_bytes, 0);
