@@ -15,6 +15,11 @@ int main(int argc, char* argv[]) {
     //Actua como servidor del CPU
     t_socket socket_conexion_cpu = aceptar_cliente(socket_servidor);
     saludo_como_servidor(socket_conexion_cpu, "Copiado CPU, soy la Memoria");
+
+    // Cerrar conexiones
+    close(socket_servidor);
+    close(socket_conexion_kernel);
+    close(socket_conexion_cpu);
     
     log_destroy(logger);
     config_destroy(config);

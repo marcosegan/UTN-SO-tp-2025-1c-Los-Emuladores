@@ -19,6 +19,10 @@ int main(int argc, char* argv[]) {
     t_socket socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
     saludo_como_cliente(socket_cliente_memoria, "Hola Memoria, soy la CPU\n");
 
+    // Cerrar conexiones
+    close(socket_cliente_kernel);
+    close(socket_cliente_memoria);
+
     log_destroy(logger);
     config_destroy(config);
     return 0;

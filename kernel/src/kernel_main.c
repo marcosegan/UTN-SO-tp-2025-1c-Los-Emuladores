@@ -26,6 +26,15 @@ int main(int argc, char* argv[]) {
 
     saludo_como_cliente(socket_cliente_memoria, "Hola Memoria, soy el Kernel");
 
+    // Cerrar conexiones
+    close(socket_servidor_cpu);
+    close(socket_servidor_io);
+
+    close(socket_conexion_cpu);
+    close(socket_conexion_io);
+
+    close(socket_cliente_memoria);
+
     log_destroy(logger);
     config_destroy(config);
     return 0;

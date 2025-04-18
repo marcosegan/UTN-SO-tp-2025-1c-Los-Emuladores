@@ -11,6 +11,9 @@ int main(int argc, char* argv[]) {
     //Conexión a Kernel
     t_socket socket_cliente = crear_socket_cliente(ip_kernel, puerto_kernel);
     saludo_como_cliente(socket_cliente, "Hola Kernel, soy el modulo IO");
+
+    // Cerrar conexión
+    close(socket_cliente);
     
     log_destroy(logger);
     config_destroy(config);
