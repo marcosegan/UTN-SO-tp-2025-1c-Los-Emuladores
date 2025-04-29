@@ -6,10 +6,19 @@ void saludar(char* quien) {
     printf("Hola desde %s!!\n", quien);
 }
 
-/*Esta función crea un archivo .log recibiendo como parametro el nombre que recibira dicho archivo y
-el nombre del proceso. Esto con el objetivo de poder reutilizar la función en los distintos modulos*/
-void iniciar_logger(char* nombre_log, char*nombre_proceso){
-    logger = log_create(nombre_log, nombre_proceso, true, LOG_LEVEL_DEBUG);
+/*Esta función crea un archivo .log recibiendo como parametro el nombre que recibira dicho archivo,
+el nombre del proceso y el nivel de logging. Esto con el objetivo de poder reutilizar la función en
+los distintos modulos*/
+void iniciar_logger(char* nombre_log, char*nombre_proceso, char *string_log_level){
+
+    t_log_level enum_log_level = log_level_from_string(string_log_level);
+    if (enum_log_level == -1) {
+        fprintf(stderr,
+                "ERROR iniciar_logger: se intentó establecer LOG_LEVEL=%s pero este no es válido\n",
+                string_log_level);
+        abort();
+    }
+    logger = log_create(nombre_log, nombre_proceso, true, enum_log_level);
     if (logger == NULL) {
         perror("Error al crear el logger\n");
         abort();
@@ -27,7 +36,7 @@ t_config* iniciar_config(char* nombre_config){
 
             if (errno != ENOENT) {
                 // El error no es porque el archivo no exista, sino que puede ser por otra causa.
-                log_error(logger, "ERROR config_create: %s", strerror(errno));
+                perror("iniciar_config: ERROR config_create");
                 abort();
             }
 

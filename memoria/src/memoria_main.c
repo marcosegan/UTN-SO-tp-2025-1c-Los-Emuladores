@@ -3,8 +3,9 @@
 int main(int argc, char* argv[]) {
     saludar("memoria");
 
-    iniciar_logger("memoria.log","MEMORIA");
     t_config *config = iniciar_config("memoria.cfg");
+    iniciar_logger("memoria.log","MEMORIA", config_get_string_value(config, "LOG_LEVEL"));
+
     char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
     

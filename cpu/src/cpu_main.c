@@ -3,8 +3,8 @@
 int main(int argc, char* argv[]) {
     saludar("cpu");
 
-    iniciar_logger("cpu.log", "CPU");
     t_config *config = iniciar_config("cpu.cfg");
+    iniciar_logger("cpu.log", "CPU", config_get_string_value(config, "LOG_LEVEL"));
     
     //Conexión a Kernel
     char* ip_kernel = config_get_string_value(config, "IP_KERNEL");

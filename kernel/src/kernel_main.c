@@ -3,8 +3,9 @@
 int main(int argc, char* argv[]) {
     saludar("kernel");
 
-    iniciar_logger("kernel.log","KERNEL");
     t_config *config = iniciar_config("kernel.cfg");
+    iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
+
     char* puerto_cpu = config_get_string_value(config, "PUERTO_ESCUCHA_DISPATCH"); //CPU
     char* puerto_io = config_get_string_value(config, "PUERTO_ESCUCHA_IO"); //IO
     char* ip_memoria = config_get_string_value(config, "IP_MEMORIA"); //MEMORIA

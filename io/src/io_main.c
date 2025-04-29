@@ -3,8 +3,9 @@
 int main(int argc, char* argv[]) {
     saludar("io");
 
-    iniciar_logger("io.log","IO");
     t_config *config = iniciar_config("io.cfg");
+    iniciar_logger("io.log","IO", config_get_string_value(config, "LOG_LEVEL"));
+
     const char* ip_kernel = config_get_string_value(config, "IP_KERNEL");
     const char* puerto_kernel = config_get_string_value(config, "PUERTO_KERNEL");
 
