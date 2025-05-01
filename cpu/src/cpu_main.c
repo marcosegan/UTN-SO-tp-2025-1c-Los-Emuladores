@@ -15,7 +15,10 @@ int main(int argc, char* argv[]) {
     t_config *config = iniciar_config("cpu.cfg");
 
     { // Iniciar el logger con un nombre que contenga al identificador.
-        char *log_filename = string_from_format("cpu%u.log", identificador);
+
+        crear_directorio("log");
+
+        char *log_filename = string_from_format("log/cpu%u.log", identificador);
 
         iniciar_logger(log_filename, "CPU", config_get_string_value(config, "LOG_LEVEL"));
 
