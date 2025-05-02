@@ -12,9 +12,64 @@
 # todo.
 #
 # Uso: ./run.sh
+#      ./run.sh -modulos=cpu,kernel,io,memoria
 #
 # Se debe ejecutar en el directorio raíz del proyecto. Si no, no funciona.
 
+# Valores predeterminados: Se ejecuta todo
+RUN_CPU=1
+RUN_IO=1
+RUN_KERNEL=1
+RUN_MEMORIA=1
+
+# Procesar argumentos de consola
+for arg in "$@" ; do
+
+    case "$arg" in
+        -modulos=*)
+            unset RUN_CPU
+            unset RUN_IO
+            unset RUN_KERNEL
+            unset RUN_MEMORIA
+
+            arg="${arg/-modulos=/}"
+
+            IFS=',' arg=( $arg )
+            IFS=$' \t\n'
+
+            for modulo in ${arg[*]} ; do
+                case "$modulo" in
+                    cpu)
+                        RUN_CPU=1
+                        ;;
+                    io)
+                        RUN_IO=1
+                        ;;
+                    kernel)
+                        RUN_KERNEL=1
+                        ;;
+                    memoria)
+                        RUN_MEMORIA=1
+                        ;;
+                    *)
+                        printf \
+"ERROR: módulo desconocido: %s\n"\
+"Posibles módulos: cpu,io,kernel,memoria\n" \
+                            "$modulo" >&2
+                        exit 1
+                        ;;
+                esac
+            done
+            ;;
+        *)
+            printf \
+"Uso: %s\n"\
+"     %s -modulos=cpu,kernel,io,memoria\n" "$0" "$0" \
+                >&2
+            exit 1
+            ;;
+    esac
+done
 
 # El comando sed es una especie de "Buscar y Reemplazar" con esteroides (ejem,
 # quiero decir, expresiones regulares).
@@ -75,38 +130,52 @@ read -p "ENTER: Ejecutar test"
 
 cartelGrande "EJECUTANDO"
 
-pushd cpu >/dev/null
+if [ -v RUN_CPU ] ; then
 
-ejecutarConPrefijo '[CPU 0] ' bin/cpu 0 &
+    pushd cpu >/dev/null
 
-# Puedo agregar más CPUs :O
+    ejecutarConPrefijo '[CPU 0] ' bin/cpu 0 &
 
-#ejecutarConPrefijo '[CPU 1] ' bin/cpu 1 &
-#ejecutarConPrefijo '[CPU 2] ' bin/cpu 2 &
-#ejecutarConPrefijo '[CPU 3] ' bin/cpu 3 &
-#ejecutarConPrefijo '[CPU 4] ' bin/cpu 4 &
+    # Puedo agregar más CPUs :O
 
-popd >/dev/null
+    #ejecutarConPrefijo '[CPU 1] ' bin/cpu 1 &
+    #ejecutarConPrefijo '[CPU 2] ' bin/cpu 2 &
+    #ejecutarConPrefijo '[CPU 3] ' bin/cpu 3 &
+    #ejecutarConPrefijo '[CPU 4] ' bin/cpu 4 &
 
-pushd io >/dev/null
+    popd >/dev/null
 
-ejecutarConPrefijo '[I/O] ' bin/io &
+fi
 
-popd >/dev/null
+if [ -v RUN_IO ] ; then
 
+    pushd io >/dev/null
 
-pushd kernel >/dev/null
+    ejecutarConPrefijo '[I/O] ' bin/io &
 
-ejecutarConPrefijo '[KERNEL] ' bin/kernel &
+    popd >/dev/null
 
-popd >/dev/null
+fi
 
+if [ -v RUN_KERNEL ] ; then
 
-pushd memoria >/dev/null
+    pushd kernel >/dev/null
 
-ejecutarConPrefijo '[MEMORIA] ' bin/memoria &
+    ejecutarConPrefijo '[KERNEL] ' bin/kernel &
 
-popd >/dev/null
+    popd >/dev/null
+
+fi
+
+if [ -v RUN_MEMORIA ] ; then
+
+    pushd memoria >/dev/null
+
+    ejecutarConPrefijo '[MEMORIA] ' bin/memoria &
+
+    popd >/dev/null
+
+fi
 
 # Esperar a que todos los procesos de fondo finalicen
 wait
