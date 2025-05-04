@@ -1,17 +1,20 @@
 #ifndef UTILS_HELLO_H_
 #define UTILS_HELLO_H_
 
-#include <stdlib.h>
+#include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <utils/archivos.h>
 #include <utils/sockets.h>
 #include <commons/collections/list.h>
-#include <commons/log.h>
 #include <commons/config.h>
-#include <commons/txt.h>
+#include <commons/log.h>
 #include <commons/string.h>
-#include <errno.h>
-#include <string.h>
+#include <commons/txt.h>
 #include <netdb.h>
+#include <pthread.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 extern t_log *logger;

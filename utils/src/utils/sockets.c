@@ -1,5 +1,8 @@
 #include <utils/hello.h>
 
+#define TIEMPO_ENTRE_INTENTOS_DE_CONEXION 1 // En segundos
+#define INTENTOS_DE_CONEXION 30
+
 //Se crea el socket de servidor y se realizan las funciones socket(), bind() y listen()
 t_socket crear_socket_servidor(char* puerto) {
     struct addrinfo hints = {
@@ -77,7 +80,7 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
     int error = getaddrinfo(ip, puerto, &hints, &server_info);
     if (error != 0) {
         log_error(
-            logger, "ERROR getaddrinfo en cliente: %s [ip=%s puerto=%s]",
+            logger, "getaddrinfo: cliente: %s [destino=%s:%s]",
             strerror(errno), ip, puerto
         );
         abort();
@@ -90,7 +93,7 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
         );
     if (fd_conexion == -1) {
         log_error(
-            logger, "ERROR socket en cliente: %s [ip=%s puerto=%s]",
+            logger, "socket: cliente: %s [destino=%s:%s]",
             strerror(errno), ip, puerto
         );
         abort();
@@ -101,6 +104,8 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
      * O más precisamente, intentar conectarse a la dirección reiteradamente
      * hasta que esta tenga un servidor escuchando.
      */
+    log_debug(logger, "Intentando conectarse a %s:%s", ip, puerto);
+    int intentos_faltantes = INTENTOS_DE_CONEXION;
     while (true) {
 
         error = connect(fd_conexion, server_info->ai_addr, server_info->ai_addrlen);
@@ -108,38 +113,44 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
         if (error != 0) {
             if (errno == ECONNREFUSED) {
                 // Nadie está escuchando en este puerto. Reintentar
-                log_debug(
-                    logger, "ERROR en cliente: ¿El server no está en listen? Reintentando [ip=%s puerto=%s]",
-                    ip, puerto
-                );
+
+                if (--intentos_faltantes == 0)
+                    break;
 
                 /* Esperar antes de reintentar.
                  *
-                 * Esta línea podría quitarse sin problemas pero no quiero que
-                 * reintente miles de veces por segundo (o más) y se llene la
-                 * consola de logs.
+                 * Quitar este sleep() provocaría alrededor de setenta mil
+                 * intentos de conexión por segundo (en mi hardware), lo que
+                 * congestionaría innecesariamente la red, por la cantidad de
+                 * paquetes TCP que se enviarían y recibirían.
                  *
-                 * Sin esto, el archivo .log también alcanzaría cien mil líneas
-                 * del mismo error en cuestión de segundos (sin exagerar).
                  */
-                sleep(1);
+                sleep(TIEMPO_ENTRE_INTENTOS_DE_CONEXION);
 
                 continue;
             }
 
             log_error(
-                logger, "ERROR connect en cliente: %s [ip=%s puerto=%s]",
+                logger, "connect: cliente: %s [destino=%s:%s]",
                 strerror(errno), ip, puerto
             );
             abort();
         }
+        log_debug(logger, "Conexión establecida con %s:%s", ip, puerto);
         freeaddrinfo(server_info);
         return fd_conexion;
     }
+    log_error(
+        logger,
+        "cliente: conexión rechazada luego de %i intentos. ¿El servidor no está en listen? [destino=%s:%s]",
+        INTENTOS_DE_CONEXION, ip, puerto
+    );
+    abort();
 }
 
 //Funciones para enviar y recibir mensajes entre modulos, utilizando serialización:
 
+// Función wrapper para send, con logging de errores.
 void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaje cantidad_bytes) {
     ssize_t bytes_enviados = send(socket_conexion, bytes, cantidad_bytes, 0);
     if (bytes_enviados == -1) {
@@ -149,9 +160,8 @@ void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaj
 
 void enviar_string(t_socket socket_conexion, char *mensaje) {
     const t_longitud_mensaje longitud = string_length(mensaje);
-
-
     const t_longitud_mensaje longitud_datos = sizeof(t_longitud_mensaje)+longitud;
+
     uint8_t *datos = malloc(longitud_datos);
     if (datos == NULL) {
         log_error(logger, "Error malloc: %s\n", strerror(errno));
@@ -188,8 +198,6 @@ char *recibir_string(t_socket socket_conexion) {
     if (string == NULL) {
         log_error(logger, "Error malloc: %s [size=%u]", strerror(errno), cantidad_bytes);
     }
-
-    //sleep(1);
 
     recibir_bytes(socket_conexion, string, cantidad_bytes);
     string[cantidad_bytes] = '\0';
