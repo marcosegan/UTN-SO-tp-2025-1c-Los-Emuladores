@@ -16,7 +16,7 @@
 #
 # Se debe ejecutar en el directorio raíz del proyecto. Si no, no funciona.
 
-# Valores predeterminados: Se ejecuta todo
+# Valores predeterminados: Se ejecutan todos los módulos
 RUN_CPU=1
 RUN_IO=1
 RUN_KERNEL=1
@@ -76,7 +76,7 @@ done
 #
 # Sintaxis (simplificada) de sed: sed -e <script 1> -e <script 2> ... -e <script n>
 #
-# Sintaxis de los scripts: "s/<patrón de búsqueda>/<patrón de reemplazo>/<parámetros>"
+# Sintaxis (también simplificada) de los scripts: "s/<patrón de búsqueda>/<patrón de reemplazo>/<parámetros>"
 #
 # El primer script resuelve un problema con los colores del texto.
 #   - \x1B\[39m es un comando para que la terminal cambie el color del texto al valor predeterminado.
@@ -84,7 +84,7 @@ done
 #   - 1B (hexadecimal) = 033 (octal)
 #   - Fuente: https://stackoverflow.com/questions/4842424/list-of-ansi-color-escape-sequences#75985833
 #
-# El segundo script le agrega un prefijo a la salida.
+# El segundo script le agrega un prefijo a cada línea de la salida.
 #
 function aplicarPrefijo {
     sed -e "s/$/\x1B\[39m/" -e "s/^/$PREFIJO/"
@@ -106,8 +106,37 @@ function ejecutarConPrefijo {
     # interprete a '/' como un dato y no como un separador
     PREFIJO="${PREFIJO/\//\\/}"
 
+    # stdbuf controla el tipo de "buffering" de la consola. Cuando se imprime
+    # algo en pantalla, la consola recibe una secuencia de caracteres y ella
+    # decide en qué momento mostrarlos según el buffering.
+    #
+    # Hay 3 modos de buffering para elegir:
+    #   * Unbuffered (buffering desactivado):
+    #       Los caracteres que llegan a la consola se muestran inmediatamente.
+    #
+    #   * Line buffered:
+    #       Se espera a completar una línea de texto con '\n' antes de mostrar
+    #       los caracteres.
+    #
+    #   * Fully buffered:
+    #       No usado en consolas, pero sí en otros medios, por ej. en archivos.
+    #       Los caracteres se transmiten en bloques de tamaño fijo (ej: 4KiB)
+    #
+    # El problema era que al estar redireccionando la salida, la consola pasaba
+    # automáticamente a Fully Buffered porque asumía que se iba a un archivo.
+    #
+    # En este caso da lo mismo usar Unbuffered o Line Buffered, porque de todas
+    # formas se usa la función aplicarPrefijo que trabaja línea por línea. Pero
+    # la ventaja del Line Buffering es que tiene mejor rendimiento (en teoría).
+    #
+    # Entonces con `stdbuf -oL -eL <comando>` se fuerza el Line Buffering.
+    #
+    # "$@" en este caso representa el programa a ejecutar con todos sus
+    # argumentos.
+    #
     # Se le aplica el prefijo a stdout (1) y a stderr (2)
-    "$@" 1> >(aplicarPrefijo) 2> >(aplicarPrefijo >&2)
+    #
+    stdbuf -oL -eL "$@" 1> >(aplicarPrefijo) 2> >(aplicarPrefijo >&2)
 }
 
 function cartelGrande {
@@ -118,10 +147,10 @@ function cartelGrande {
 cartelGrande "COMPILANDO"
 
 # Compilar los proyectos y abortar si alguno falla.
-make -C cpu bin/cpu && \
-    make -C io bin/io && \
-    make -C kernel bin/kernel && \
-    make -C memoria bin/memoria || exit
+make -C cpu debug && \
+    make -C io debug && \
+    make -C kernel debug && \
+    make -C memoria debug || exit
 
 cartelGrande "COMPILACIÓN FINALIZADA"
 
@@ -130,6 +159,7 @@ read -p "ENTER: Ejecutar test"
 
 cartelGrande "EJECUTANDO"
 
+# Lanzar el/los proceso(s) del módulo CPU
 if [ -v RUN_CPU ] ; then
 
     pushd cpu >/dev/null
@@ -147,6 +177,7 @@ if [ -v RUN_CPU ] ; then
 
 fi
 
+# Lanzar el/los proceso(s) del módulo IO
 if [ -v RUN_IO ] ; then
 
     pushd io >/dev/null
@@ -157,6 +188,7 @@ if [ -v RUN_IO ] ; then
 
 fi
 
+# Lanzar el proceso del módulo Kernel
 if [ -v RUN_KERNEL ] ; then
 
     pushd kernel >/dev/null
@@ -167,6 +199,7 @@ if [ -v RUN_KERNEL ] ; then
 
 fi
 
+# Lanzar el proceso del módulo Memoria
 if [ -v RUN_MEMORIA ] ; then
 
     pushd memoria >/dev/null
@@ -177,5 +210,6 @@ if [ -v RUN_MEMORIA ] ; then
 
 fi
 
-# Esperar a que todos los procesos de fondo finalicen
+# Esperar a que todos los procesos de fondo finalicen antes de devolverle el
+# control de la shell al usuario.
 wait
