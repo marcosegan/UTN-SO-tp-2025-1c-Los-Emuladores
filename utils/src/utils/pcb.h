@@ -4,6 +4,8 @@
 #include <stdint.h> 
 #include <stdlib.h>
 
+#include <commons/log.h>
+
 #define CANT_ESTADOS 7
 
 typedef enum {
@@ -26,6 +28,6 @@ typedef struct {
 
 PCB* crear_pcb(int pid);
 
-void loggear_pcb(PCB* pcb);
+void loggear_pcb(PCB* pcb, t_log* logger);
 
 #endif
