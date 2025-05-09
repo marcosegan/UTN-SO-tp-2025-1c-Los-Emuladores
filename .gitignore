@@ -62,4 +62,3 @@ dkms.conf
 
 # Agregados
 compile_flags.txt
-*.cfg
