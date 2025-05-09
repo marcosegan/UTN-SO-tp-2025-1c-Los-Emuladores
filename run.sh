@@ -168,9 +168,9 @@ if [ -v RUN_CPU ] ; then
 
     # Puedo agregar más CPUs :O
 
-    #ejecutarConPrefijo '[CPU 1] ' bin/cpu 1 &
-    #ejecutarConPrefijo '[CPU 2] ' bin/cpu 2 &
-    #ejecutarConPrefijo '[CPU 3] ' bin/cpu 3 &
+    ejecutarConPrefijo '[CPU 1] ' bin/cpu 1 &
+    ejecutarConPrefijo '[CPU 2] ' bin/cpu 2 &
+    ejecutarConPrefijo '[CPU 3] ' bin/cpu 3 &
     #ejecutarConPrefijo '[CPU 4] ' bin/cpu 4 &
 
     popd >/dev/null

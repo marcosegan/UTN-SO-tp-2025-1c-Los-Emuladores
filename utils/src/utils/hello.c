@@ -20,9 +20,17 @@ void iniciar_logger(char* nombre_log, char*nombre_proceso, char *string_log_leve
     }
     logger = log_create(nombre_log, nombre_proceso, true, enum_log_level);
     if (logger == NULL) {
-        perror("Error al crear el logger\n");
+        char *mensaje_error =
+            string_from_format("Error al crear el logger: %s", nombre_log);
+        perror(mensaje_error);
+        free(mensaje_error);
         abort();
     }
+}
+
+void logger_perror(const char *s)
+{
+    log_error(logger, "%s: %s", s, strerror(errno));
 }
 
 /*Esta función crea un config y se puede reutilizar en los distintos modulos*/
