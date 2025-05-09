@@ -28,6 +28,11 @@ void iniciar_logger(char* nombre_log, char*nombre_proceso, char *string_log_leve
     }
 }
 
+void logger_perror(const char *s)
+{
+    log_error(logger, "%s: %s", s, strerror(errno));
+}
+
 /*Esta función crea un config y se puede reutilizar en los distintos modulos*/
 t_config* iniciar_config(char* nombre_config){
 	t_config* nuevo_config;
