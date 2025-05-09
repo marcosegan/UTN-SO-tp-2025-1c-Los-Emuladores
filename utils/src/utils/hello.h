@@ -1,21 +1,28 @@
 #ifndef UTILS_HELLO_H_
 #define UTILS_HELLO_H_
 
+//Libraries generales:
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <utils/archivos.h>
-#include <utils/sockets.h>
+#include <netdb.h>
+#include <pthread.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+//Commons library:
 #include <commons/collections/list.h>
 #include <commons/config.h>
 #include <commons/log.h>
 #include <commons/string.h>
 #include <commons/txt.h>
-#include <netdb.h>
-#include <pthread.h>
-#include <sys/stat.h>
-#include <unistd.h>
+
+//Modulos propios:
+#include <utils/archivos.h>
+#include <utils/sockets.h>
+#include <utils/pcb.h>
+#include <utils/comunicaciones.h>
 
 extern t_log *logger;
 
