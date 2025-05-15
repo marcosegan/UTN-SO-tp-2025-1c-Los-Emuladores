@@ -1,12 +1,21 @@
 #include <utils/hello.h>
 
 int main(int argc, char* argv[]) {
-    saludar("memoria");
 
-    t_config *config = iniciar_config("memoria.cfg");
-    iniciar_logger("memoria.log","MEMORIA", config_get_string_value(config, "LOG_LEVEL"));
+    //saludar("memoria");
 
-    char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
+    t_memoria_config* config = memoria_leer_config();
+
+    memoria_iniciar_logger(config->log_level);
+
+    t_log* logger = memoria_logger_get();
+
+    log_info(logger, "Iniciando módulo Memoria en puerto %d", config->puerto_escucha);
+
+    memoria_inicializar(config);
+
+
+    /* char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
     
     //Actua como servidor de Kernel
@@ -20,9 +29,11 @@ int main(int argc, char* argv[]) {
     // Cerrar conexiones
     close(socket_servidor);
     close(socket_conexion_kernel);
-    close(socket_conexion_cpu);
-    
+    close(socket_conexion_cpu);*/
+
+    memoria_liberar_config(config);
     log_destroy(logger);
-    config_destroy(config);
+    memoria_destruir();
+
     return 0;
 }
