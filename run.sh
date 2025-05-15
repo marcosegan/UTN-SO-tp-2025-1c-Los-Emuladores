@@ -182,7 +182,8 @@ if [ -v RUN_IO ] ; then
 
     pushd io >/dev/null
 
-    ejecutarConPrefijo '[I/O] ' bin/io &
+    # Va a haber que cambiar esto en algún momento
+    ejecutarConPrefijo '[I/O] ' bin/io 'Impresora' &
 
     popd >/dev/null
 
