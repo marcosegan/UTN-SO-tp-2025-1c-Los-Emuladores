@@ -4,10 +4,12 @@
 #include <stdint.h> 
 #include <stdlib.h>
 #include <commons/log.h>
+#include <commons/temporal.h>
 #include <string.h>
 
 #define CANT_ESTADOS 7
 
+extern const char* nombres_estados[];
 typedef enum {
     ESTADO_NEW, // 0
     ESTADO_READY, // 1
@@ -21,8 +23,9 @@ typedef enum {
 typedef struct {
     int pid;
     int program_counter;
-    int metricas_estado[CANT_ESTADOS];     //Cantidad de veces que pasa por cada estado
-    long metricas_tiempo[CANT_ESTADOS];    //Tiempo total que se queda en cada estado (en milisegundos)
+    int metricas_estado[CANT_ESTADOS];  //Cantidad de veces que pasa por cada estado
+    long metricas_tiempo[CANT_ESTADOS]; //Tiempo total que se queda en cada estado (en milisegundos)
+    char* timestamp_entrada_estado; //Se guarda el momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)
     EstadoProceso estado_actual;
 } PCB;
 
@@ -35,7 +38,7 @@ typedef struct {
 
 PCB* crear_pcb(int pid); //Se crea un PCB
 
-void loggear_pcb(PCB* pcb, t_log* logger); //Registra el PCB en el logger
+void loggear_metricas_estado(PCB* pcb); //Registra las metricas del PCB en el logger
 
 void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo); //Actualiza el estado del proceso
 

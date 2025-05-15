@@ -3,6 +3,16 @@
 #include <string.h> 
 #include <stdio.h>
 
+const char* nombres_estados[] = {
+    "NEW",
+    "READY",
+    "EXEC",
+    "BLOCKED",
+    "SUSP_BLOCKED",
+    "SUSP_READY",
+    "EXIT"
+};
+
 PCB* crear_pcb(int pid) {
     PCB* nuevo_pcb = malloc(sizeof(PCB)); //Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
 
@@ -19,35 +29,55 @@ PCB* crear_pcb(int pid) {
     memset(nuevo_pcb->metricas_tiempo, 0, sizeof(long) * CANT_ESTADOS);
 
     //Inicializamos el estado del PCB en New:
+    nuevo_pcb->timestamp_entrada_estado = temporal_gettime();
     nuevo_pcb->estado_actual = ESTADO_NEW;
-    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", pcb->pid);
+    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->pid);
 
     return nuevo_pcb;
 }
 
-void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
+void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado) {
     if (pcb->estado_actual != nuevo_estado) { //Si el estado actual es distinto del nuevo estado, actualizamos las métricas
-    
+        char* timestamp_salida_estado = temporal_gettime();
+        long tiempo = temporal_difference_en_milisegundos(pcb->timestamp_entrada_estado, timestamp_salida_estado);
+
         pcb->metricas_estado[pcb->estado_actual]++;
         pcb->metricas_tiempo[pcb->estado_actual] += tiempo;
 
+        free(pcb->timestamp_entrada_estado);
+        pcb->timestamp_entrada_estado = timestamp_salida_estado;
+           
+        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->pid, nombres_estados[pcb->estado_actual], nombres_estados[nuevo_estado]);
     }
-
     pcb->estado_actual = nuevo_estado; //Actualizamos el estado en el que estaba al nuevo estado
 }
 
-//Registramos todo en el logger:
-void loggear_pcb(PCB* pcb, t_log* logger) {
-    log_info(logger, "PID: %d | PC: %d | Estado actual: %d", pcb->pid, pcb->program_counter, pcb->estado_actual);
+//Registramos las metricas de estado en el logger:
+void loggear_metricas_estado(PCB* pcb) {
+    char buffer[512]; //Un buffer para armar el string completo
+    int offset = 0;
+
+    offset += sprintf(buffer + offset, "## (%d) - Métricas de estado: ", pcb->pid);
+
     for (int i = 0; i < CANT_ESTADOS; i++) {
-        log_info(logger, "Estado %d: veces=%d, tiempo=%ld ms",
-                 i, pcb->metricas_estado[i], pcb->metricas_tiempo[i]);
+        offset += sprintf(buffer + offset, "%s (%d) (%ld)", 
+                          nombres_estados[i], 
+                          pcb->metricas_estado[i], 
+                          pcb->metricas_tiempo[i]);
+        if (i < CANT_ESTADOS - 1) {
+            offset += sprintf(buffer + offset, ", ");
+        }
     }
+
+    log_info(logger, "%s", buffer);
 }
 
 //Liberamos la memoria reservada para el PCB:
 void destruir_pcb(PCB* pcb) {
-    free(pcb);
+    if (pcb != NULL) {
+        free(pcb->timestamp_entrada_estado);
+        free(pcb);
+     }
 }
 
 //Generamos un PID unico para cada PCB que se crea:
@@ -59,12 +89,14 @@ int generar_pid() {
 //Serializamos el PCB
 t_buffer* serializar_pcb(PCB* pcb) {
     t_buffer* buffer = malloc(sizeof(t_buffer)); //Reservamos memoria para el struct t_buffer
-
+    int timestamp_length = strlen(pcb->timestamp_entrada_estado) + 1; //+1 por el '\0'
+    
     //Calculamos el tamaño total del stream:
     buffer->size = sizeof(int) * 2             //pid + program_counter
                  + sizeof(int) * CANT_ESTADOS  //metricas_estado
                  + sizeof(long) * CANT_ESTADOS //metricas_tiempo
                  + sizeof(int);                //estado_actual (es un int por enum)
+                 +timestamp_length;
 
     buffer->stream = malloc(buffer->size);  //Reservamos memoria para el stream
     buffer->offset = 0;  //Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
@@ -84,6 +116,12 @@ t_buffer* serializar_pcb(PCB* pcb) {
 
     memcpy((char*)buffer->stream + buffer->offset, &(pcb->estado_actual), sizeof(int)); //Se pone sizeof(int) porque el estado_actual es un numero dado por enum
     buffer->offset += sizeof(int);
+
+    memcpy((char*)buffer->stream + buffer->offset, &(timestamp_length), sizeof(int));
+    buffer->offset += sizeof(int);
+
+    memcpy(buffer->stream + buffer->offset, pcb->timestamp_entrada_estado, timestamp_length);
+    buffer->offset += timestamp_length;
 
     return buffer;
 }
@@ -106,6 +144,13 @@ PCB* deserializar_pcb(t_buffer* buffer) {
     stream += sizeof(long) * CANT_ESTADOS;
 
     memcpy(&(pcb->estado_actual), stream, sizeof(int)); //Se pone sizeof(int) porque el estado_actual es un numero dado por enum
+
+    int timestamp_length = 0;
+    memcpy(&timestamp_length, stream, sizeof(int));
+    stream += sizeof(int);
+
+    pcb->timestamp_entrada_estado = malloc(timestamp_length);
+    memcpy(pcb->timestamp_entrada_estado, stream, timestamp_length);
 
     free(buffer->stream);
     free(buffer);  
