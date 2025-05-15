@@ -16,12 +16,17 @@ t_config* config;
 void manejar_mensaje(t_socket socket) {
     char buffer[256];
     while (1) {
+
+        // Usar la función recibir_string() de utils/sockets.h para reducir estas 6 lineas a una o dos.
+
         int bytes = recv(socket, buffer, sizeof(buffer) - 1, 0);
         if (bytes <= 0) {
             log_info(logger, "Conexión cerrada por Kernel o error en recepción");
             break;
         }
         buffer[bytes] = '\0';
+
+
         log_info(logger, "Mensaje recibido del Kernel: %s", buffer);
 
         if (strcmp(buffer, "FIN") == 0) {

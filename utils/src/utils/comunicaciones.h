@@ -22,4 +22,6 @@ void enviar_pcb(t_socket socket_conexion, PCB* pcb); //Arma y envia un paquete q
 
 PCB* recibir_pcb(t_socket socket_conexion);
 
+void enviar_pcb_a_cpu(t_socket socket_dispatch, PCB* pcb);
+
 #endif

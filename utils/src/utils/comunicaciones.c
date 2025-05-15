@@ -61,3 +61,8 @@ PCB* recibir_pcb(t_socket socket_conexion) {
 
     return pcb;
 }
+
+void enviar_pcb_a_cpu(t_socket socket_dispatch, PCB* pcb) {
+    log_info(logger, "Enviando PCB (%d) a CPU para ejecución", pcb->pid);
+    enviar_pcb(socket_dispatch, pcb);
+}
