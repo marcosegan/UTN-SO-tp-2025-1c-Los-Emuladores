@@ -23,6 +23,7 @@
 #include <utils/sockets.h>
 #include <utils/pcb.h>
 #include <utils/comunicaciones.h>
+#include <utils/planificacion.h>
 
 extern t_log *logger;
 

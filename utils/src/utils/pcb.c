@@ -1,4 +1,5 @@
 #include "pcb.h"
+#include "hello.h"
 #include <string.h> 
 #include <stdio.h>
 
@@ -6,7 +7,8 @@ PCB* crear_pcb(int pid) {
     PCB* nuevo_pcb = malloc(sizeof(PCB)); //Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
 
     if (nuevo_pcb == NULL) {
-    return NULL;
+      log_error(logger, "Error al crear el PCB: %s", strerror(errno));
+        abort();
     }
 
     nuevo_pcb->pid = pid; //Asignamos al PCB del nuevo proceso un pid
@@ -18,6 +20,7 @@ PCB* crear_pcb(int pid) {
 
     //Inicializamos el estado del PCB en New:
     nuevo_pcb->estado_actual = ESTADO_NEW;
+    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", pcb->pid);
 
     return nuevo_pcb;
 }
