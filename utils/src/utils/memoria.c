@@ -1,4 +1,4 @@
-#include "memoria.h"
+/*#include "memoria.h"
 
 static char* memoria_real = NULL;
 static bool* marcos_ocupados = NULL;
@@ -48,11 +48,12 @@ void memoria_iniciar_logger(char* log_level) {
 //devuelve puntero a el logger de memoria (logger valiable global en hello.h)
 t_log* memoria_logger_get(void) {
     return logger;
+}
 
 //estructura de memoria mock (para ckeckpoit 2 sin tablas)
 void memoria_inicializar(t_memoria_config* config) {
     if(config == NULL) {
-        printf("ERROR: Config nula en memoria_inicializar\n");
+        log_error(logger, "ERROR: Config nula en memoria_inicializar\n");
         exit(EXIT_FAILURE);
     }
 
@@ -64,7 +65,7 @@ void memoria_inicializar(t_memoria_config* config) {
     //asigno espacio para la memoria con los datos del config
     memoria_real = malloc(config->tam_memoria);
     if(memoria_real == NULL) {
-        perror("malloc memoria_real");
+        log_error(logger, "malloc memoria_real");
         exit(EXIT_FAILURE);
     }
     memset(memoria_real, 0, config->tam_memoria);
@@ -72,7 +73,7 @@ void memoria_inicializar(t_memoria_config* config) {
     //hago un bool por cada marco para determinar si se encuentran ocupados o no
     marcos_ocupados = malloc(sizeof(bool) * cantidad_marcos);
     if(marcos_ocupados == NULL) {
-        perror("malloc marcos_ocupados");
+        log_error(logger, "malloc marcos_ocupados");
         free(memoria_real);
         exit(EXIT_FAILURE);
     }
@@ -101,12 +102,11 @@ void memoria_destruir(void) {
 void memoria_iniciar_servidor(const char* puerto_escucha) {
     t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
     if (socket_servidor == -1) {
-        perror("Error creando socket servidor");
+        log_error(logger, "Error creando socket servidor");
         exit(EXIT_FAILURE);
     }
 
-    printf("Servidor Memoria escuchando en puerto %s\n", puerto_escucha);
-
+    log_info(logger, "ERROR: Config nula en memoria_inicializar\n");
     t_socket socket_kernel = aceptar_cliente(socket_servidor);
     saludo_como_servidor(socket_kernel, "Copiado Kernel, soy la Memoria");
 
@@ -115,20 +115,20 @@ void memoria_iniciar_servidor(const char* puerto_escucha) {
         ssize_t recibido = recv(socket_kernel, &opcode, sizeof(opcode), 0);
 
         if (recibido <= 0) {
-            printf("Kernel desconectado o error en recv\n");
+            log_info(logger, "Kernel desconectado o error en recv\n");
             break;
         }
 
         if (opcode == OPCODE_HAY_ESPACIO) {
             uint8_t respuesta = 1;  // siempre hay espacio (mock) por ahora
             send(socket_kernel, &respuesta, sizeof(respuesta), 0);
-            printf("Respondí al Kernel con: %d\n", respuesta);
+            log_info(logger,"Respondí al Kernel con: %d\n", respuesta);
         } else {
-            printf("Opcode desconocido recibido: %d\n", opcode);
+            log_info(logger,"Opcode desconocido recibido: %d\n", opcode);
         }
     }
 
     close(socket_kernel);
     close(socket_servidor);
 
-}
+}*/

@@ -1,7 +1,7 @@
-#include <utils/hello.h>
+/*#include <utils/hello.h>
 
 //NO COMMITEADO
-#include "memoria.h"
+#include <utils/memoria.h>
 
 int main(int argc, char* argv[]) {
 
@@ -19,9 +19,11 @@ int main(int argc, char* argv[]) {
 
 
     //NUEVO Comunicarse con KERNEL para verificar si hay espacio
-    char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
+    // CONVERTIR EL PUERTO ENTERO A STRING PARA memoria_iniciar_servidor
+    char puerto_escucha_str[6];
+    sprintf(puerto_escucha_str, "%d", config->puerto_escucha);
 
-    memoria_iniciar_servidor(puerto_escucha);
+    memoria_iniciar_servidor(puerto_escucha_str);
 
 
     /* char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
@@ -38,11 +40,11 @@ int main(int argc, char* argv[]) {
     // Cerrar conexiones
     close(socket_servidor);
     close(socket_conexion_kernel);
-    close(socket_conexion_cpu);*/
+    close(socket_conexion_cpu);
 
     memoria_liberar_config(config);
     log_destroy(logger);
     memoria_destruir();
 
     return 0;
-}
+}*/

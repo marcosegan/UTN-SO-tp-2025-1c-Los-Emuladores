@@ -7,10 +7,13 @@
 #include "pcb.h"
 #include "sockets.h"
 
+extern t_config* config;
+
 //Enum que representa los distintos tipos de mensajes o estructuras que se pueden enviar.
 //Cada código identifica un tipo de dato o solicitud distinta en el protocolo de comunicación.
 typedef enum {
     OP_PCB, // Envío de un PCB
+    OPCODE_HAY_ESPACIO,
     OP_RESPUESTA_CPU,
     OP_DEVOLUCION_PROCESO
 } codigos_operacion;

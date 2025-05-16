@@ -166,8 +166,4 @@ PCB* deserializar_pcb(t_buffer* buffer) {
     free(buffer);
 
     return pcb;
-<<<<<<< Updated upstream
-}
-=======
 }*/
->>>>>>> Stashed changes

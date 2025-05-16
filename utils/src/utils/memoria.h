@@ -1,9 +1,8 @@
-#ifndef MEMORIA_H_
+/*#ifndef MEMORIA_H_
 #define MEMORIA_H_
 
 #include "hello.h"
-// Define el código de operación para que kernel pregunte si hay espacio. hay que agregar a comunicaciones
-#define OPCODE_HAY_ESPACIO 1
+#include "comunicaciones.h"
 
 //CONFIG
 typedef struct {
@@ -37,5 +36,5 @@ void memoria_destruir(void);
 //NUEVO de kernel responder si hay espacio
 void memoria_iniciar_servidor(const char* puerto_escucha);
 
-#endif
+#endif*/
 

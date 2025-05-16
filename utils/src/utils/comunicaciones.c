@@ -174,4 +174,45 @@ void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta) {
     enviar_bytes(socket_kernel, buffer, tamanio_total);
 
     free(buffer);
+}
+
+//Comunicacion Kernel-Memoria:
+
+//Funcion que consulta a Memoria si hay espacio disponible para nuevos procesos
+bool consultar_espacio_en_memoria(void) {
+    // Leer la IP y el puerto de Memoria desde el archivo de configuración
+    char* ip_memoria = config_get_string_value(config, "IP_MEMORIA");
+    char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA");
+
+    // Intentar conectarse a Memoria como cliente
+    t_socket socket_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
+    if (socket_memoria == -1) {
+        log_error(logger, "No se pudo conectar con Memoria");
+        return false;
+    }
+
+    //Enviar el opcode correspondiente a "preguntar si hay espacio"
+    uint32_t opcode = OPCODE_HAY_ESPACIO;
+    if (send(socket_memoria, &opcode, sizeof(uint32_t), 0) <= 0) {
+        log_error(logger, "Fallo al enviar OPCODE_HAY_ESPACIO a Memoria");
+        close(socket_memoria);  // Cerrar el socket por limpieza
+        return false;
+    }
+
+    // Esperar la respuesta de Memoria: un solo byte (1 = hay espacio, 0 = no hay)
+    uint8_t respuesta = 0;
+    if (recv(socket_memoria, &respuesta, sizeof(uint8_t), 0) <= 0) {
+        log_error(logger, "Fallo al recibir respuesta de Memoria.");
+        close(socket_memoria);
+        return false;
+    }
+
+    // Cerrar el socket después de la comunicación
+    close(socket_memoria);
+
+    // Loguear el resultado para debug
+    log_info(logger, "Respuesta de Memoria: hay espacio = %s", respuesta ? "SI" : "NO");
+
+    // Devolver true si hay espacio, false si no
+    return respuesta == 1;
 }*/

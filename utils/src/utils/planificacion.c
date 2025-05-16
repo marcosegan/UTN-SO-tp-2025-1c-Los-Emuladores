@@ -35,7 +35,7 @@ void mover_a_ready() {
     if (cola_new != NULL && list_size(cola_new) > 0) {
         PCB *pcb = list_get(cola_new, 0); //Agarramos el primer proceso de la cola de NEW
 
-        if (hay_espacio_en_memoria(pcb)) { //Verificamos si hay espacio en la memoria para este proceso (FALTA IMPLEMENTAR)
+        if (consultar_espacio_en_memoria(void)) { //Verificamos si hay espacio en la memoria para este proceso (FALTA IMPLEMENTAR)
             list_remove(cola_new, 0);
 
              if (cola_ready == NULL) {
@@ -81,11 +81,7 @@ void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kerne
     long tiempo_placeholder = -1;
 
     //Se cambia su estado a EXEC
-<<<<<<< Updated upstream
-    cambiar_estado(proceso, ESTADO_EXEC, tiempo_placeholder);
-=======
     cambiar_estado(pcb, ESTADO_EXEC);
->>>>>>> Stashed changes
 
     //Enviar por socket_dispatch el PID y PC
     enviar_pcb_a_cpu(socket_dispatch, pcb);
@@ -97,10 +93,5 @@ void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kerne
     devolucion_proceso(respuesta, pcb);
 
     // Liberar si corresponde
-<<<<<<< Updated upstream
-    free(respuesta);*/
-}
-=======
     free(respuesta);
 }*/
->>>>>>> Stashed changes

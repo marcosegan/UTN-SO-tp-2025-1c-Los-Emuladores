@@ -1,6 +1,8 @@
 #include <utils/hello.h>
 #include <ctype.h>
 
+//t_config* config = NULL; (Para comunicacion Kernel - Memoria)
+
 typedef struct {
     t_config *config;
     t_socket socket_servidor_cpu;
@@ -130,7 +132,7 @@ int main(int argc, char* argv[]) {
 
     GlobalesKernel glob = {}; //Se inicializa la estructura global
     glob.config = iniciar_config("kernel.cfg");
-
+    //config = glob.config; (Para comunicacion Kernel - Memoria)
 
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(glob.config, "LOG_LEVEL"));
 
