@@ -1,8 +1,9 @@
-/*#ifndef MEMORIA_H_
+#ifndef MEMORIA_H_
 #define MEMORIA_H_
 
 #include "hello.h"
 #include "comunicaciones.h"
+#include <utils/hello.h>
 
 //CONFIG
 typedef struct {
@@ -26,7 +27,7 @@ void memoria_liberar_config(t_memoria_config* config);
 //LOGGER
 //inicializo logger y guarda en variable static que pertenece a memoria.c llamada memoria_logger
 void memoria_iniciar_logger(char* log_level);
-//devuelve la variable statatic memoria_logger 
+//devuelve la variable statatic memoria_logger
 t_log* memoria_logger_get(void);
 
 // MEMORIA Y MARCOS
@@ -36,5 +37,4 @@ void memoria_destruir(void);
 //NUEVO de kernel responder si hay espacio
 void memoria_iniciar_servidor(const char* puerto_escucha);
 
-#endif*/
-
+#endif

@@ -1,8 +1,14 @@
-/*#include <stdint.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
 #include "comunicaciones.h"
 #include "hello.h"
+
+t_config* config;
+
+void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta);
+void manejar_devolucion_proceso(respuesta_cpu *respuesta, PCB *pcb) {}
+void encolar_ready(PCB *pcb) {}
 
 //Enviar y Recibir PCBs:
 
@@ -129,21 +135,23 @@ void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* p
         return;
     }
 
+    long tiempo_placeholder = -1;
+
     switch (respuesta->motivo) {
         case MOTIVO_FIN:
-            cambiar_estado(pcb, ESTADO_EXIT);
+            cambiar_estado(pcb, ESTADO_EXIT, tiempo_placeholder);
             log_info(logger, "Proceso %d finalizó correctamente.", pcb->pid);
             destruir_pcb(pcb);
             break;
 
         case MOTIVO_DESALOJO:
-            cambiar_estado(pcb, ESTADO_READY);
+            cambiar_estado(pcb, ESTADO_READY, tiempo_placeholder);
             encolar_ready(pcb);  // función que encola el PCB en la cola READY
             log_info(logger, "Proceso %d fue desalojado y vuelve a READY.", pcb->pid);
             break;
 
         case MOTIVO_ERROR:
-            cambiar_estado(pcb, ESTADO_EXIT);
+            cambiar_estado(pcb, ESTADO_EXIT, tiempo_placeholder);
             log_error(logger, "Proceso %d termino con error.", pcb->pid);
             destruir_pcb(pcb);
             break;
@@ -215,4 +223,4 @@ bool consultar_espacio_en_memoria(void) {
 
     // Devolver true si hay espacio, false si no
     return respuesta == 1;
-}*/
+}

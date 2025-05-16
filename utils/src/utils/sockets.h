@@ -10,7 +10,7 @@ typedef unsigned t_longitud_mensaje;
  *
  * Retorna el socket de escucha.
  */
-t_socket crear_socket_servidor(char* puerto);
+t_socket crear_socket_servidor(const char* puerto);
 
 /*
  * Función wrapper para accept().

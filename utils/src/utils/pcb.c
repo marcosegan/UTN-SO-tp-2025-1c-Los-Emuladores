@@ -1,4 +1,4 @@
-/*#include "pcb.h"
+#include "pcb.h"
 #include "hello.h"
 #include <string.h>
 #include <stdio.h>
@@ -166,4 +166,4 @@ PCB* deserializar_pcb(t_buffer* buffer) {
     free(buffer);
 
     return pcb;
-}*/
+}

@@ -1,7 +1,7 @@
 #ifndef PCB_H
 #define PCB_H
 
-#include <stdint.h> 
+#include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
 #include <commons/temporal.h>

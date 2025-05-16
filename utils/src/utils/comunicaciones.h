@@ -1,9 +1,10 @@
-/*#ifndef COMUNICACIONES_H
+#ifndef COMUNICACIONES_H
 #define COMUNICACIONES_H
 
 #include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
+#include <utils/hello.h>
 #include "pcb.h"
 #include "sockets.h"
 
@@ -47,4 +48,4 @@ void ciclo_instruccion(t_socket socket_kernel, t_socket socket_memoria); //Por a
 
 void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb);
 
-#endif*/
+#endif

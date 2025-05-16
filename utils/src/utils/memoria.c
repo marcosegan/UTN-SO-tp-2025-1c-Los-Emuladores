@@ -1,4 +1,4 @@
-/*#include "memoria.h"
+#include "memoria.h"
 
 static char* memoria_real = NULL;
 static bool* marcos_ocupados = NULL;
@@ -59,7 +59,7 @@ void memoria_inicializar(t_memoria_config* config) {
 
     config_global = config;
 
-    //obtengo del config los datos para determinar la cantidad de marcos 
+    //obtengo del config los datos para determinar la cantidad de marcos
     cantidad_marcos = config->tam_memoria / config->tam_pagina;
 
     //asigno espacio para la memoria con los datos del config
@@ -97,7 +97,6 @@ void memoria_destruir(void) {
     cantidad_marcos = 0;
 }
 
-
 //NUEVO para kernel y manejo de consulta si hay espacio
 void memoria_iniciar_servidor(const char* puerto_escucha) {
     t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
@@ -131,4 +130,8 @@ void memoria_iniciar_servidor(const char* puerto_escucha) {
     close(socket_kernel);
     close(socket_servidor);
 
-}*/
+}
+//para el mock siempre respondo que hay memoria disponible
+bool hay_espacio_en_memoria(void) {
+    return true; // Siempre decimos que hay espacio libre
+}

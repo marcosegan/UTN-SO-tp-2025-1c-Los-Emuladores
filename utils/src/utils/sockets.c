@@ -4,7 +4,7 @@
 #define INTENTOS_DE_CONEXION 30
 
 //Se crea el socket de servidor y se realizan las funciones socket(), bind() y listen()
-t_socket crear_socket_servidor(char* puerto) {
+t_socket crear_socket_servidor(const char* puerto) {
     struct addrinfo hints = {
         .ai_family = AF_INET,
         .ai_socktype = SOCK_STREAM,
