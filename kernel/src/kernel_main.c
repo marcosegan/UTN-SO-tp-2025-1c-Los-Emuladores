@@ -1,7 +1,23 @@
 #include <utils/hello.h>
-
 #include <ctype.h>
 
+typedef struct {
+    t_config *config;
+    t_socket socket_servidor_cpu;
+} GlobalesKernel;
+
+
+typedef struct {
+    t_socket socket_cpu;
+} DatosHiloCPU;
+
+typedef struct {
+    pthread_t descriptor;
+    DatosHiloCPU datos;
+} HiloCPU;
+
+
+//Se verifica que el String es un numero natural recorriendolo todo y verificando que este solo compuesto de numeros:
 bool stringEsNumeroNatural(const char *str) {
     while(isdigit(*str)) {
         ++str;
@@ -11,6 +27,7 @@ bool stringEsNumeroNatural(const char *str) {
     return true;
 }
 
+//Esta función recibe el ID de la CPU que se conecta al Kernel, lo guarda  y lo muestra por log:
 void comunicacion_cpu(t_socket socket_cpu)
 {
     unsigned identificador = -1;
@@ -32,21 +49,7 @@ void comunicacion_cpu(t_socket socket_cpu)
 
 }
 
-typedef struct {
-    t_config *config;
-    t_socket socket_servidor_cpu;
-} GlobalesKernel;
-
-
-typedef struct {
-    t_socket socket_cpu;
-} DatosHiloCPU;
-
-typedef struct {
-    pthread_t descriptor;
-    DatosHiloCPU datos;
-} HiloCPU;
-
+//Se ejecuta un hilo para atender a una CPU:
 void *hilo_atender_cpu (void *arg) {
 
     DatosHiloCPU *data = arg;
@@ -59,6 +62,7 @@ void *hilo_atender_cpu (void *arg) {
     return NULL;
 }
 
+//Se escucha conexiones entrantes, acepta una nueva CPU y lanza un nuevo hilo por cada una:
 void *hilo_atender_cpus(void *argumento) {
 
     const GlobalesKernel *glob = argumento;
@@ -124,7 +128,7 @@ void *hilo_atender_cpus(void *argumento) {
 
 int main(int argc, char* argv[]) {
 
-    GlobalesKernel glob = {};
+    GlobalesKernel glob = {}; //Se inicializa la estructura global
     glob.config = iniciar_config("kernel.cfg");
 
 
@@ -177,7 +181,7 @@ int main(int argc, char* argv[]) {
     close(socket_cliente_memoria);
     //*/
 
-    log_debug(logger, "Módulo Kernel finalizado");
+    log_debug(logger, "Modulo Kernel finalizado");
     log_destroy(logger);
     config_destroy(glob.config);
     return 0;

@@ -1,4 +1,4 @@
-#ifndef PLANIFICACION_H
+/*#ifndef PLANIFICACION_H
 #define PLANIFICACION_H
 
 #include <stdint.h>
@@ -6,6 +6,7 @@
 #include <commons/log.h>
 #include "pcb.h"
 #include "hello.h"
+#include "comunicaciones.h"
 
 extern t_list *cola_new;  //Cola para los procesos en NEW
 extern t_list *cola_ready;  //Cola para los procesos en READY
@@ -16,6 +17,6 @@ void mover_a_ready();
 
 //Planifiacion Corto Plazo:
 PCB* obtener_siguiente_ready();
-void planificador_corto_plazo_fifo();
+void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kernel);
 
-#endif
+#endif*/

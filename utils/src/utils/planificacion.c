@@ -1,8 +1,7 @@
-#include <stdint.h>
+/*#include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
 #include "planificacion.h"
-#include "comunicaciones.h"
 
 // Porfa, no suban commits a main con errores de compilación. Aunque el código esté incompleto tiene
 // que compilar para que podamos testear mediante la compilación y ejecución de los programas.
@@ -36,7 +35,7 @@ void mover_a_ready() {
     if (cola_new != NULL && list_size(cola_new) > 0) {
         PCB *pcb = list_get(cola_new, 0); //Agarramos el primer proceso de la cola de NEW
 
-        if (hay_espacio_en_memoria(pcb)) { //Verificamos si hay espacio en la memoria para este proceso
+        if (hay_espacio_en_memoria(pcb)) { //Verificamos si hay espacio en la memoria para este proceso (FALTA IMPLEMENTAR)
             list_remove(cola_new, 0);
 
              if (cola_ready == NULL) {
@@ -68,10 +67,13 @@ PCB* obtener_siguiente_ready() {
     }
 }
 
-void planificar_fifo(t_socket socket_dispatch) {
+void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kernel) {
     //Obtenemos el proximo proceso a ejecutar
-    PCB* proceso = obtener_siguiente_ready();
-    if (proceso == NULL) return;
+    PCB* pcb = obtener_siguiente_ready();
+    if (pcb == NULL) {
+        log_info(logger, "No hay procesos en READY para planificar");
+        return;
+    }
 
     // Porfa, no suban commits a main con errores de compilación. Aunque el código esté incompleto tiene
     // que compilar para que podamos testear mediante la compilación y ejecución de los programas.
@@ -79,17 +81,26 @@ void planificar_fifo(t_socket socket_dispatch) {
     long tiempo_placeholder = -1;
 
     //Se cambia su estado a EXEC
+<<<<<<< Updated upstream
     cambiar_estado(proceso, ESTADO_EXEC, tiempo_placeholder);
+=======
+    cambiar_estado(pcb, ESTADO_EXEC);
+>>>>>>> Stashed changes
 
-    // Paso 3: Enviar por socket_dispatch (PID y PC)
-    enviar_pcb_a_cpu(socket_dispatch, proceso);
+    //Enviar por socket_dispatch el PID y PC
+    enviar_pcb_a_cpu(socket_dispatch, pcb);
 
-    /* / Paso 4: Esperar respuesta del módulo CPU
-    t_respuesta_cpu* respuesta = recibir_respuesta_de_cpu(socket_dispatch);
+    //Esperar respuesta del módulo CPU
+    respuesta_cpu* respuesta = recibir_respuesta_de_cpu(socket_dispatch);
 
     // Paso 5: Reaccionar según motivo de finalización
-    manejar_devolucion_proceso(respuesta, proceso);
+    devolucion_proceso(respuesta, pcb);
 
     // Liberar si corresponde
+<<<<<<< Updated upstream
     free(respuesta);*/
 }
+=======
+    free(respuesta);
+}*/
+>>>>>>> Stashed changes

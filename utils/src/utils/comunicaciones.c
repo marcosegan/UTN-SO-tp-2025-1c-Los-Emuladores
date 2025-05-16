@@ -1,8 +1,10 @@
-#include <stdint.h>
+/*#include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
 #include "comunicaciones.h"
 #include "hello.h"
+
+//Enviar y Recibir PCBs:
 
 void enviar_pcb(t_socket socket_conexion, PCB* pcb) {
     t_buffer* buffer = serializar_pcb(pcb);  //Serializamos el PCB
@@ -52,7 +54,7 @@ PCB* recibir_pcb(t_socket socket_conexion) {
     if (paquete->codigo_operacion == OP_PCB) {
         pcb = deserializar_pcb(paquete->buffer); //Llenamos el PCB vacio con el PCB que enviamos
     } else {
-        log_error(logger, "Código de operación no reconocido: %d", paquete->codigo_operacion);
+        log_error(logger, "Codigo de operacion no reconocido: %d", paquete->codigo_operacion);
     }
 
     free(paquete->buffer->stream);
@@ -62,7 +64,114 @@ PCB* recibir_pcb(t_socket socket_conexion) {
     return pcb;
 }
 
+//Comunicacion Kernel-CPU:
+
 void enviar_pcb_a_cpu(t_socket socket_dispatch, PCB* pcb) {
-    log_info(logger, "Enviando PCB (%d) a CPU para ejecución", pcb->pid);
+    log_info(logger, "Enviando PCB (%d) a CPU para ejecucion", pcb->pid);
     enviar_pcb(socket_dispatch, pcb);
 }
+
+respuesta_cpu* recibir_respuesta_de_cpu(t_socket socket_dispatch) {
+    uint8_t codigo_operacion;
+    uint32_t pid;
+    uint8_t motivo;
+
+    //Recibir codigo de operación (1 = OP_RESPUESTA_CPU)
+    recibir_bytes(socket_dispatch, &codigo_operacion, sizeof(uint8_t));
+
+    if (codigo_operacion != OP_RESPUESTA_CPU) {
+        log_error(logger, "Codigo de operación inesperado en respuesta CPU: %d", codigo_operacion);
+        return NULL;
+    }
+
+    //Recibir PID
+    recibir_bytes(socket_dispatch, &pid, sizeof(uint32_t));
+
+    //Recibir motivo
+    recibir_bytes(socket_dispatch, &motivo, sizeof(uint8_t));
+
+    //Crear estructura respuesta_cpu
+    respuesta_cpu* respuesta = malloc(sizeof(respuesta_cpu));
+    respuesta->pid = pid;
+    respuesta->motivo = (motivo_devolucion_proceso) motivo;
+
+    return respuesta;
+}
+
+void ciclo_instruccion(t_socket socket_kernel, t_socket socket_memoria) {
+    while (true) {
+        PCB* pcb = recibir_pcb(socket_kernel);
+        if (pcb == NULL) {
+            log_error(logger, "Error al recibir PCB.");
+            break;
+        }
+
+        log_info(logger, "Recibido PCB del proceso %d con PC=%d", pcb->pid, pcb->program_counter);
+
+        //Simulación de ejecución
+        sleep(1);
+
+        //Simulamos que terminó el proceso
+        respuesta_cpu* respuesta = malloc(sizeof(respuesta_cpu));
+        respuesta->pid = pcb->pid;
+        respuesta->motivo = MOTIVO_FIN;
+
+        manejar_devolucion_proceso(respuesta, pcb);
+
+        destruir_pcb(pcb);
+        free(respuesta);
+    }
+}
+
+void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb) {
+    if (respuesta == NULL || pcb == NULL) {
+        log_error(logger, "Respuesta o PCB nulos en la devolucion");
+        return;
+    }
+
+    switch (respuesta->motivo) {
+        case MOTIVO_FIN:
+            cambiar_estado(pcb, ESTADO_EXIT);
+            log_info(logger, "Proceso %d finalizó correctamente.", pcb->pid);
+            destruir_pcb(pcb);
+            break;
+
+        case MOTIVO_DESALOJO:
+            cambiar_estado(pcb, ESTADO_READY);
+            encolar_ready(pcb);  // función que encola el PCB en la cola READY
+            log_info(logger, "Proceso %d fue desalojado y vuelve a READY.", pcb->pid);
+            break;
+
+        case MOTIVO_ERROR:
+            cambiar_estado(pcb, ESTADO_EXIT);
+            log_error(logger, "Proceso %d termino con error.", pcb->pid);
+            destruir_pcb(pcb);
+            break;
+
+        default:
+            log_error(logger, "Motivo desconocido recibido en devolucion_proceso.");
+            break;
+    }
+
+     //Enviar respuesta al kernel:
+    enviar_respuesta_cpu(socket_kernel, respuesta);
+}
+
+void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta) {
+    uint8_t codigo_operacion = OP_RESPUESTA_CPU;
+    int tamanio_total = sizeof(uint8_t) + sizeof(uint32_t) + sizeof(uint8_t);
+    void* buffer = malloc(tamanio_total);
+    int offset = 0;
+
+    memcpy((char*)buffer + offset, &codigo_operacion, sizeof(uint8_t));
+    offset += sizeof(uint8_t);
+
+    memcpy((char*)buffer + offset, &(respuesta->pid), sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
+    memcpy((char*)buffer + offset, &(respuesta->motivo), sizeof(uint8_t));
+
+    enviar_bytes(socket_kernel, buffer, tamanio_total);
+
+    free(buffer);
+}*/

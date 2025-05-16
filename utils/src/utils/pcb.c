@@ -1,4 +1,4 @@
-#include "pcb.h"
+/*#include "pcb.h"
 #include "hello.h"
 #include <string.h>
 #include <stdio.h>
@@ -67,7 +67,7 @@ void loggear_metricas_estado(PCB* pcb) {
     char buffer[512]; //Un buffer para armar el string completo
     int offset = 0;
 
-    offset += sprintf(buffer + offset, "## (%d) - Métricas de estado: ", pcb->pid);
+    offset += sprintf(buffer + offset, "## (%d) - Metricas de estado: ", pcb->pid);
 
     for (int i = 0; i < CANT_ESTADOS; i++) {
         offset += sprintf(buffer + offset, "%s (%d) (%ld)",
@@ -166,4 +166,8 @@ PCB* deserializar_pcb(t_buffer* buffer) {
     free(buffer);
 
     return pcb;
+<<<<<<< Updated upstream
 }
+=======
+}*/
+>>>>>>> Stashed changes
