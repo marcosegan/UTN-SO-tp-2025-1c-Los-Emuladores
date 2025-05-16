@@ -1,5 +1,8 @@
 #include <utils/hello.h>
 
+//NO COMMITEADO
+#include "memoria.h"
+
 int main(int argc, char* argv[]) {
 
     //saludar("memoria");
@@ -13,6 +16,12 @@ int main(int argc, char* argv[]) {
     log_info(logger, "Iniciando módulo Memoria en puerto %d", config->puerto_escucha);
 
     memoria_inicializar(config);
+
+
+    //NUEVO Comunicarse con KERNEL para verificar si hay espacio
+    char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
+
+    memoria_iniciar_servidor(puerto_escucha);
 
 
     /* char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");

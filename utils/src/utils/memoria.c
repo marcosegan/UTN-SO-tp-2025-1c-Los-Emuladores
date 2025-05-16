@@ -5,8 +5,8 @@ static bool* marcos_ocupados = NULL;
 static int cantidad_marcos = 0;
 static t_memoria_config* config_global = NULL;
 
+// Funcion para obtener todos los datos del config
 t_memoria_config* memoria_leer_config(void) {
-    // Usa tu función para levantar config
     t_config* config = iniciar_config("memoria.cfg");
     if(config == NULL) {
         printf("ERROR: No se pudo abrir memoria.cfg\n");
@@ -96,8 +96,39 @@ void memoria_destruir(void) {
     cantidad_marcos = 0;
 }
 
-//para el mock siempre respondo que hay memoria disponible
-bool hay_espacio_en_memoria(void) {
-    return true; // Siempre decimos que hay espacio libre
-}
+
+//NUEVO para kernel y manejo de consulta si hay espacio
+void memoria_iniciar_servidor(const char* puerto_escucha) {
+    t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
+    if (socket_servidor == -1) {
+        perror("Error creando socket servidor");
+        exit(EXIT_FAILURE);
+    }
+
+    printf("Servidor Memoria escuchando en puerto %s\n", puerto_escucha);
+
+    t_socket socket_kernel = aceptar_cliente(socket_servidor);
+    saludo_como_servidor(socket_kernel, "Copiado Kernel, soy la Memoria");
+
+    while (1) {
+        uint32_t opcode;
+        ssize_t recibido = recv(socket_kernel, &opcode, sizeof(opcode), 0);
+
+        if (recibido <= 0) {
+            printf("Kernel desconectado o error en recv\n");
+            break;
+        }
+
+        if (opcode == OPCODE_HAY_ESPACIO) {
+            uint8_t respuesta = 1;  // siempre hay espacio (mock) por ahora
+            send(socket_kernel, &respuesta, sizeof(respuesta), 0);
+            printf("Respondí al Kernel con: %d\n", respuesta);
+        } else {
+            printf("Opcode desconocido recibido: %d\n", opcode);
+        }
+    }
+
+    close(socket_kernel);
+    close(socket_servidor);
+
 }
