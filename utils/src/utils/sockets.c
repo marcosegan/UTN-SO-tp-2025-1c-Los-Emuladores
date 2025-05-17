@@ -1,4 +1,5 @@
 #include <utils/hello.h>
+#include <utils/wrappers.h>
 
 #define TIEMPO_ENTRE_INTENTOS_DE_CONEXION 1 // En segundos
 #define INTENTOS_DE_CONEXION 30
@@ -162,11 +163,7 @@ void enviar_string(t_socket socket_conexion, char *mensaje) {
     const t_longitud_mensaje longitud = string_length(mensaje);
     const t_longitud_mensaje longitud_datos = sizeof(t_longitud_mensaje)+longitud;
 
-    uint8_t *datos = malloc(longitud_datos);
-    if (datos == NULL) {
-        log_error(logger, "Error malloc: %s\n", strerror(errno));
-        abort();
-    }
+    uint8_t *datos = malloc_o_abort(longitud_datos);
 
     {
         uint8_t *datos_ptr = datos;
@@ -194,10 +191,7 @@ char *recibir_string(t_socket socket_conexion) {
     recibir_bytes(socket_conexion, &cantidad_bytes, sizeof(cantidad_bytes));
 
     // Dejo un caracter extra para el '\0'
-    char *string = malloc(cantidad_bytes+1);
-    if (string == NULL) {
-        log_error(logger, "Error malloc: %s [size=%u]", strerror(errno), cantidad_bytes);
-    }
+    char *string = malloc_o_abort(cantidad_bytes+1);
 
     recibir_bytes(socket_conexion, string, cantidad_bytes);
     string[cantidad_bytes] = '\0';

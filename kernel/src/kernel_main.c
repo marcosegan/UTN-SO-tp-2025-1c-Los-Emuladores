@@ -1,4 +1,5 @@
 #include <utils/hello.h>
+#include <utils/wrappers.h>
 #include <ctype.h>
 
 //t_config* config = NULL; (Para comunicacion Kernel - Memoria)

@@ -40,12 +40,6 @@ void saludar(char* quien);
  */
 void iniciar_logger(char* nombre_log, char*nombre_proceso, char *log_level);
 
-/*
- * Función wrapper de log_error() que emite una salida similar a perror() de la
- * librería estándar
- */
-void logger_perror(const char *s);
-
 /* iniciar_config NO usa internamente el logger. De esta forma, se puede buscar
  * en la config el LOG_LEVEL y pasarlo como parámetro a la función encargada de
  * iniciar el logger.
