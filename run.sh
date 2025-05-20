@@ -22,6 +22,8 @@ RUN_IO=1
 RUN_KERNEL=1
 RUN_MEMORIA=1
 
+unset BORRAR_LOGS
+
 # Procesar argumentos de consola
 for arg in "$@" ; do
 
@@ -61,10 +63,15 @@ for arg in "$@" ; do
                 esac
             done
             ;;
+        -borrar-logs)
+            find -iname '*.log' -exec rm -v \{\} \;
+            ;;
         *)
             printf \
-"Uso: %s\n"\
-"     %s -modulos=cpu,kernel,io,memoria\n" "$0" "$0" \
+"Uso: %s [opciones..]\n"\
+"  OPCIONES:\n"\
+"     -modulos=cpu,kernel,io,memoria\n"\
+"     -borrar-logs: Borrar todos los logs antes de iniciar\n" "$0" \
                 >&2
             exit 1
             ;;
