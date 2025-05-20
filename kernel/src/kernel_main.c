@@ -3,8 +3,6 @@
 #include <utils/wrappers.h>
 #include <ctype.h>
 
-//t_config* config = NULL; (Para comunicacion Kernel - Memoria)
-
 //Se verifica que el String es un numero natural recorriendolo todo y verificando que este solo compuesto de numeros:
 bool stringEsNumeroNatural(const char *str) {
     while(isdigit(*str)) {
@@ -46,20 +44,43 @@ void *hilo_atender_cpu (void *arg) {
     return NULL;
 }
 
-int main(int argc, char* argv[]) {
 
-    //config = config; (Para comunicacion Kernel - Memoria)
+void comunicacion_io(t_socket socket_io)
+{
+    char *nombre_dispositivo = recibir_string(socket_io);
+    log_debug(logger, "I/O Conectado - Nombre: %s", nombre_dispositivo);
+
+    int cantidad_de_peticiones = 2;
+
+    for(int i = 0; i < cantidad_de_peticiones; i++) {
+        char *peticion_de_ejemplo = "1500000";
+        enviar_string(socket_io, peticion_de_ejemplo);
+        log_debug(logger, "Mensaje enviado a %s: %s", nombre_dispositivo, peticion_de_ejemplo);
+
+        char *mensaje_fin = recibir_string(socket_io);
+        log_debug(logger, "Mensaje recibido de %s: %s", nombre_dispositivo, mensaje_fin);
+        free(mensaje_fin);
+    }
+
+    // Liberar toda la memoria
+    free(nombre_dispositivo);
+}
+
+void *hilo_atender_io (void *arg) {
+    HiloDeRespuesta *hilo = arg;
+    comunicacion_io(hilo->cliente);
+    close(hilo->cliente);
+    return NULL;
+}
+
+
+int main(int argc, char* argv[]) {
 
     t_config *config = iniciar_config("kernel.cfg");
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
     log_debug(logger, "Módulo Kernel iniciado");
 
-    /*
-    char* puerto_io = config_get_string_value(config, "PUERTO_ESCUCHA_IO"); //IO
-    //*/
 
-    //Kernel como servidor del CPU e IO
-    //t_socket socket_servidor_io = crear_socket_servidor(puerto_io);
     // Iniciar el servidor que recibe y atiende las conexiones de las CPU
     ServidorMultihilo servidor_cpu;
     { // Estoy usando llaves para limitar el alcance de la variable puerto_cpu, que solo se usa una vez
@@ -71,7 +92,18 @@ int main(int argc, char* argv[]) {
     }
     crear_servidor_multihilo(&servidor_cpu);
 
-    //t_socket socket_conexion_io = aceptar_cliente(socket_servidor_io);
+
+    // Iniciar el servidor que recibe y atiende las conexiones de los dispositivos I/O
+    ServidorMultihilo servidor_io;
+    {
+        char* puerto_io = config_get_string_value(config, "PUERTO_ESCUCHA_IO");
+        servidor_io = (ServidorMultihilo) {
+            .socket = crear_socket_servidor(puerto_io),
+            .funcion_handler = hilo_atender_io
+        };
+    }
+    crear_servidor_multihilo(&servidor_io);
+
 
     // Kernel como cliente de la Memoria
     t_socket socket_cliente_memoria;
@@ -87,6 +119,7 @@ int main(int argc, char* argv[]) {
     // conexiones
     int error;
     error = pthread_join(servidor_cpu.hilo_principal, NULL);
+    error = pthread_join(servidor_io.hilo_principal, NULL);
 
 
     log_debug(logger, "Modulo Kernel finalizado");
