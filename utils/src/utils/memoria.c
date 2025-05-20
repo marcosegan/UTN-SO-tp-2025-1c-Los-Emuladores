@@ -46,6 +46,7 @@ void memoria_iniciar_logger(char* log_level) {
 }
 
 //devuelve puntero a el logger de memoria (logger valiable global en hello.h)
+// ¿Por qué no usar logger directamente si es global?
 t_log* memoria_logger_get(void) {
     return logger;
 }

@@ -1,51 +1,82 @@
 #include <utils/hello.h>
 #include <utils/memoria.h>
+#include <utils/hilos.h>
 
-// Si el main no está presente, el linker falla porque no encuentra el punto de entrada.
+void atender_kernel(HiloDeRespuesta *hilo) {
+    //saludo_como_servidor(hilo->cliente, "Copiado Kernel, soy la Memoria");
+}
+
+void atender_cpu(HiloDeRespuesta *hilo, int identificador) {
+    //saludo_como_servidor(hilo->cliente, "Copiado CPU, soy la Memoria");
+}
+
+void *atender_peticiones(void *arg) {
+
+    HiloDeRespuesta *hilo = arg;
+
+    char *handshake = recibir_string(hilo->cliente);
+
+    //log_trace(logger, "Handshake: %s", handshake);
+
+    static char saludo_esperado[] = "HOLA SOY ";
+
+    if (!string_starts_with(handshake, saludo_esperado)) {
+        log_error(logger, "Handshake inválido: '%s'", handshake);
+        goto finalizar;
+    }
+    char *argumento_hs = handshake+(sizeof(saludo_esperado)-1);
+
+    //log_trace(logger, "Argumento Handshake: %s", argumento_hs);
+
+    if (!strcmp(argumento_hs, "KERNEL")) {
+        log_info(logger, "Kernel conectado - FD del socket: %d", hilo->cliente);
+        atender_kernel(hilo);
+    }
+    else if (string_starts_with(argumento_hs, "CPU")) {
+        argumento_hs += strlen("CPU");
+        int identificador = atoi(argumento_hs);
+        log_debug(logger, "CPU conectado - Identificador: %d", identificador);
+        atender_cpu(hilo, identificador);
+    }
+
+
+finalizar:
+    free(handshake);
+    return NULL;
+}
+
 
 int main(int argc, char* argv[]) {
 
-    /*
     t_memoria_config* config = memoria_leer_config();
 
     memoria_iniciar_logger(config->log_level);
-
-    t_log* logger = memoria_logger_get();
-
     log_info(logger, "Iniciando módulo Memoria en puerto %d", config->puerto_escucha);
 
     memoria_inicializar(config);
 
-
     //NUEVO Comunicarse con KERNEL para verificar si hay espacio
     // CONVERTIR EL PUERTO ENTERO A STRING PARA memoria_iniciar_servidor
-    char puerto_escucha_str[6];
-    sprintf(puerto_escucha_str, "%d", config->puerto_escucha);
+    char puerto_escucha_str[16]; // Se necesitan por lo menos 10 dígitos más el signo para
+                                 // un int de 32 bits.
+    snprintf(puerto_escucha_str, sizeof(puerto_escucha_str), "%d", config->puerto_escucha);
 
-    memoria_iniciar_servidor(puerto_escucha_str);
+
+    // Este servidor atiende las peticiones del Kernel y del CPU.
+    // Es un solo server porque se está escuchando en un único puerto.
+    ServidorMultihilo server;
+    server.socket = crear_socket_servidor(puerto_escucha_str);
+    server.funcion_handler = atender_peticiones;
+    crear_servidor_multihilo(&server);
 
 
-    /* char* puerto_escucha = config_get_string_value(config, "PUERTO_ESCUCHA");
-    t_socket socket_servidor = crear_socket_servidor(puerto_escucha);
-
-    //Actua como servidor de Kernel
-    t_socket socket_conexion_kernel = aceptar_cliente(socket_servidor);
-    saludo_como_servidor(socket_conexion_kernel, "Copiado Kernel, soy la Memoria");
-
-    //Actua como servidor del CPU
-    t_socket socket_conexion_cpu = aceptar_cliente(socket_servidor);
-    saludo_como_servidor(socket_conexion_cpu, "Copiado CPU, soy la Memoria");
-
-    // Cerrar conexiones
-    close(socket_servidor);
-    close(socket_conexion_kernel);
-    close(socket_conexion_cpu);
+    // Esperar a que finalicen los hilos. Ellos deberían encargarse de cerrar sus
+    // conexiones
+    int error;
+    error = pthread_join(server.hilo_principal, NULL);
 
     memoria_liberar_config(config);
     log_destroy(logger);
     memoria_destruir();
-
-    //*/
-
     return 0;
 }

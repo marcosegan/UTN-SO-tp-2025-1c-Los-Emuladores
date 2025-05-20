@@ -31,7 +31,7 @@ void comunicacion_cpu(t_socket socket_cpu)
             identificador = atoi(token);
         }
 
-        log_debug(logger, "El identificador de la CPU es %d", identificador);
+        log_debug(logger, "CPU conectado - Identificador: %d", identificador);
 
     }
 
@@ -48,56 +48,46 @@ void *hilo_atender_cpu (void *arg) {
 
 int main(int argc, char* argv[]) {
 
-    t_config *config;
-
-    config = iniciar_config("kernel.cfg");
     //config = config; (Para comunicacion Kernel - Memoria)
 
+    t_config *config = iniciar_config("kernel.cfg");
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
-
     log_debug(logger, "Módulo Kernel iniciado");
 
-    char* puerto_cpu = config_get_string_value(config, "PUERTO_ESCUCHA_DISPATCH"); //CPU
     /*
     char* puerto_io = config_get_string_value(config, "PUERTO_ESCUCHA_IO"); //IO
-    char* ip_memoria = config_get_string_value(config, "IP_MEMORIA"); //MEMORIA
-    char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA"); //MEMORIA
     //*/
 
     //Kernel como servidor del CPU e IO
     //t_socket socket_servidor_io = crear_socket_servidor(puerto_io);
-
-    ServidorMultihilo servidor_cpu = {
-        .socket = crear_socket_servidor(puerto_cpu),
-        .funcion_handler = hilo_atender_cpu,
-    };
+    // Iniciar el servidor que recibe y atiende las conexiones de las CPU
+    ServidorMultihilo servidor_cpu;
+    { // Estoy usando llaves para limitar el alcance de la variable puerto_cpu, que solo se usa una vez
+        char* puerto_cpu = config_get_string_value(config, "PUERTO_ESCUCHA_DISPATCH");
+        servidor_cpu = (ServidorMultihilo) {
+            .socket = crear_socket_servidor(puerto_cpu),
+            .funcion_handler = hilo_atender_cpu
+        };
+    }
     crear_servidor_multihilo(&servidor_cpu);
-
-    int error;
-    error = pthread_join(servidor_cpu.hilo_principal, NULL);
 
     //t_socket socket_conexion_io = aceptar_cliente(socket_servidor_io);
 
-    //Kernel como cliente de la Memoria
-    //t_socket socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
+    // Kernel como cliente de la Memoria
+    t_socket socket_cliente_memoria;
+    {
+        char* ip_memoria = config_get_string_value(config, "IP_MEMORIA");
+        char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA");
+        socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
+    }
+    enviar_string(socket_cliente_memoria, "HOLA SOY KERNEL");
 
-    //Mensajes
 
-    /*
-    saludo_como_servidor(socket_conexion_io, "Copiado IO, soy el Kernel");
+    // Esperar a que finalicen los hilos. Ellos deberían encargarse de cerrar sus
+    // conexiones
+    int error;
+    error = pthread_join(servidor_cpu.hilo_principal, NULL);
 
-    saludo_como_cliente(socket_cliente_memoria, "Hola Memoria, soy el Kernel");
-    //*/
-
-    // Cerrar conexiones
-    /*
-    close(socket_servidor_io);
-
-    close(socket_conexion_cpu);
-    close(socket_conexion_io);
-
-    close(socket_cliente_memoria);
-    //*/
 
     log_debug(logger, "Modulo Kernel finalizado");
     log_destroy(logger);

@@ -49,7 +49,12 @@ int main(int argc, char* argv[]) {
         char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA");
         socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
     }
-    saludo_como_cliente(socket_cliente_memoria, "Hola Memoria, soy la CPU\n");
+
+    {
+        char *handshake = string_from_format("HOLA SOY CPU %i", identificador);
+        enviar_string(socket_cliente_memoria, handshake);
+        free(handshake);
+    }
 
     // Cerrar conexiones
     close(socket_cliente_kernel);
