@@ -105,7 +105,6 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
      * O más precisamente, intentar conectarse a la dirección reiteradamente
      * hasta que esta tenga un servidor escuchando.
      */
-    log_debug(logger, "Intentando conectarse a %s:%s", ip, puerto);
     int intentos_faltantes = INTENTOS_DE_CONEXION;
     while (true) {
 
@@ -137,7 +136,6 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
             );
             abort();
         }
-        log_debug(logger, "Conexión establecida con %s:%s", ip, puerto);
         freeaddrinfo(server_info);
         return fd_conexion;
     }

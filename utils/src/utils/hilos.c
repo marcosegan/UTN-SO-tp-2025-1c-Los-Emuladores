@@ -25,8 +25,6 @@ static void *hilo_atender_conexiones(void *argumento) {
         // Esto evita ciertos bugs.
         hilos[cantidad_hilos] = malloc_o_abort(sizeof(HiloDeRespuesta));
         *hilos[cantidad_hilos] = (HiloDeRespuesta){};
-
-        log_debug(logger, "Esperando una nueva CPU");
         hilos[cantidad_hilos]->cliente = aceptar_cliente(servidor->socket);
 
         pthread_create(

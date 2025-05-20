@@ -19,6 +19,9 @@ typedef struct {
 
 /*
  * Crea e inicia un hilo de escucha llamando a pthread_create()
+ *
+ * Se debe llamar a pthread_join antes de finalizar el programa, para que los
+ * hilos completen su trabajo.
  */
 void crear_servidor_multihilo(ServidorMultihilo *hilo);
 
