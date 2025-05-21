@@ -55,7 +55,7 @@ void comunicacion_io(t_socket socket_io)
     int cantidad_de_peticiones = 2;
 
     for(int i = 0; i < cantidad_de_peticiones; i++) {
-        char *peticion_de_ejemplo = "1500000";
+        char *peticion_de_ejemplo = "25000";
         enviar_string(socket_io, peticion_de_ejemplo);
         log_debug(logger, "Mensaje enviado a %s: %s", nombre_dispositivo, peticion_de_ejemplo);
 
