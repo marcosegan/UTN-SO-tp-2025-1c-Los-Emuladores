@@ -202,7 +202,7 @@ if [ -v RUN_KERNEL ] ; then
 
     pushd kernel >/dev/null
 
-    ejecutarConPrefijo '[KERNEL] ' bin/kernel &
+    ejecutarConPrefijo '[KERNEL] ' bin/kernel 'procesoA' 10 &
 
     popd >/dev/null
 

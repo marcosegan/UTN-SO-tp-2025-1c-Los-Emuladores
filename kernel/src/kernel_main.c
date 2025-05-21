@@ -3,6 +3,8 @@
 #include <utils/wrappers.h>
 #include <ctype.h>
 
+#include "argumentos.h"
+
 //Se verifica que el String es un numero natural recorriendolo todo y verificando que este solo compuesto de numeros:
 bool stringEsNumeroNatural(const char *str) {
     while(isdigit(*str)) {
@@ -75,6 +77,9 @@ void *hilo_atender_io (void *arg) {
 
 
 int main(int argc, char* argv[]) {
+
+    struct argumentos args = procesar_argumentos(argc, argv);
+
 
     t_config *config = iniciar_config("kernel.cfg");
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
