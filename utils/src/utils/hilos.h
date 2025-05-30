@@ -36,10 +36,6 @@ typedef struct {
      * Socket del cliente cuya conexión fue aceptada por el servidor multihilo.
      */
     t_socket cliente;
-
-    size_t reserva_datos; // En desuso
-    void *datos; // En desuso
-    //uint8_t datos[];
 } HiloDeRespuesta;
 
 /*

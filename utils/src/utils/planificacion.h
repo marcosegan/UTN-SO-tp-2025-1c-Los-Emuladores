@@ -1,4 +1,4 @@
-/*#ifndef PLANIFICACION_H
+#ifndef PLANIFICACION_H
 #define PLANIFICACION_H
 
 #include <stdint.h>
@@ -19,4 +19,4 @@ void mover_a_ready();
 PCB* obtener_siguiente_ready();
 void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kernel);
 
-#endif*/
+#endif

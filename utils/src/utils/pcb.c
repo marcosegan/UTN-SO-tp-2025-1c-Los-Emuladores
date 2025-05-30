@@ -3,21 +3,32 @@
 #include <string.h>
 #include <stdio.h>
 
-const char* nombres_estados[] = {
-    "NEW",
-    "READY",
-    "EXEC",
-    "BLOCKED",
-    "SUSP_BLOCKED",
-    "SUSP_READY",
-    "EXIT"
-};
+#include <utils/wrappers.h>
+
+#include <assert.h>
+
+const char *nombre_estado(EstadoProceso estado) {
+
+    // Para encontrar posibles bugs
+    assert(0 <= estado && estado < CANT_ESTADOS);
+
+    static const char* nombres_estados[] = {
+        "NEW",
+        "READY",
+        "EXEC",
+        "BLOCKED",
+        "SUSP_BLOCKED",
+        "SUSP_READY",
+        "EXIT"
+    };
+    return nombres_estados[estado];
+}
 
 PCB* crear_pcb(int pid) {
-    PCB* nuevo_pcb = malloc(sizeof(PCB)); //Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
+    PCB* nuevo_pcb = malloc(sizeof(PCB)); // Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
 
     if (nuevo_pcb == NULL) {
-      log_error(logger, "Error al crear el PCB: %s", strerror(errno));
+        log_error(logger, "Error al crear el PCB: %s", strerror(errno));
         abort();
     }
 
@@ -25,16 +36,15 @@ PCB* crear_pcb(int pid) {
     nuevo_pcb->program_counter = 0; //Inicializás el contador del PCB en 0
 
     //Inicializamos métricas en 0:
-    memset(nuevo_pcb->metricas_estado, 0, sizeof(int) * CANT_ESTADOS);
-    memset(nuevo_pcb->metricas_tiempo, 0, sizeof(long) * CANT_ESTADOS);
+    memset(nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));
+    memset(nuevo_pcb->metricas_tiempo, 0, sizeof(nuevo_pcb->metricas_tiempo));
 
     //Inicializamos el estado del PCB en New:
 
-    // Porfa, no suban commits a main con errores de compilación. Aunque el código esté incompleto tiene
-    // que compilar para que podamos testear mediante la compilación y ejecución de los programas.
-    // Pueden comentar el código que todavía no funciona o poner "placeholders". Gracias.
+    const bool este_codigo_no_esta_implementado = true;
+    assert(este_codigo_no_esta_implementado);
+    nuevo_pcb->timestamp_entrada_estado = temporal_gettime(NULL);
 
-    //nuevo_pcb->timestamp_entrada_estado = temporal_gettime();
     nuevo_pcb->estado_actual = ESTADO_NEW;
     log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->pid);
 
@@ -43,51 +53,50 @@ PCB* crear_pcb(int pid) {
 
 void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
 
-    // Porfa, no suban commits a main con errores de compilación. Aunque el código esté incompleto tiene
-    // que compilar para que podamos testear mediante la compilación y ejecución de los programas.
-    // Pueden comentar el código que todavía no funciona o poner "placeholders". Gracias.
-
     if (pcb->estado_actual != nuevo_estado) { //Si el estado actual es distinto del nuevo estado, actualizamos las métricas
-        //char* timestamp_salida_estado = temporal_gettime();
-        //long tiempo = temporal_difference_en_milisegundos(pcb->timestamp_entrada_estado, timestamp_salida_estado);
+
+        const bool este_codigo_no_esta_implementado = true;
+        assert(este_codigo_no_esta_implementado);
+        int64_t timestamp_salida_estado = temporal_gettime(NULL);
+
+        //int64_t tiempo = temporal_diff(timestamp_salida_estado, pcb->timestamp_entrada_estado);
+        int64_t tiempo = timestamp_salida_estado - pcb->timestamp_entrada_estado;
 
         pcb->metricas_estado[pcb->estado_actual]++;
         pcb->metricas_tiempo[pcb->estado_actual] += tiempo;
 
-        free(pcb->timestamp_entrada_estado);
-        //pcb->timestamp_entrada_estado = timestamp_salida_estado;
+        pcb->timestamp_entrada_estado = timestamp_salida_estado;
 
-        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->pid, nombres_estados[pcb->estado_actual], nombres_estados[nuevo_estado]);
+        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->pid, nombre_estado(pcb->estado_actual), nombre_estado(nuevo_estado));
     }
     pcb->estado_actual = nuevo_estado; //Actualizamos el estado en el que estaba al nuevo estado
 }
 
-//Registramos las metricas de estado en el logger:
+// Registramos las metricas de estado en el logger:
 void loggear_metricas_estado(PCB* pcb) {
-    char buffer[512]; //Un buffer para armar el string completo
-    int offset = 0;
+    char buffer[512]; // Un buffer para armar el string completo
+    unsigned offset = 0;
 
-    offset += sprintf(buffer + offset, "## (%d) - Metricas de estado: ", pcb->pid);
+    // sNprintf para evitar los "buffer overflow"
+    offset += snprintf(buffer + offset, sizeof(buffer)-offset, "## (%d) - Metricas de estado: ", pcb->pid);
 
     for (int i = 0; i < CANT_ESTADOS; i++) {
-        offset += sprintf(buffer + offset, "%s (%d) (%ld)",
-                          nombres_estados[i],
+        offset += snprintf(buffer + offset, sizeof(buffer)-offset, "%s (%d) (%ld)",
+                          nombre_estado(i),
                           pcb->metricas_estado[i],
                           pcb->metricas_tiempo[i]);
         if (i < CANT_ESTADOS - 1) {
-            offset += sprintf(buffer + offset, ", ");
+            offset += snprintf(buffer + offset, sizeof(buffer)-offset, ", ");
         }
     }
 
     log_info(logger, "%s", buffer);
 }
 
-//Liberamos la memoria reservada para el PCB:
+// Liberamos la memoria reservada para el PCB:
 void destruir_pcb(PCB* pcb) {
-    if (pcb != NULL) {
-        free(pcb->timestamp_entrada_estado);
-        free(pcb);
-     }
+    // free(NULL) no hace nada, según el estándar de C.
+    free(pcb);
 }
 
 //Generamos un PID unico para cada PCB que se crea:
@@ -96,74 +105,60 @@ int generar_pid() {
     return ++ultimo_pid;
 }
 
-//Serializamos el PCB
+// Serializamos el PCB
 t_buffer* serializar_pcb(PCB* pcb) {
-    t_buffer* buffer = malloc(sizeof(t_buffer)); //Reservamos memoria para el struct t_buffer
-    int timestamp_length = strlen(pcb->timestamp_entrada_estado) + 1; //+1 por el '\0'
+    t_buffer* buffer = malloc_o_abort(sizeof(t_buffer)); // Reservamos memoria para el struct t_buffer
+    uint8_t *const stream = malloc_o_abort(buffer->size); // Reservamos memoria para el stream
 
-    //Calculamos el tamaño total del stream:
-    buffer->size = sizeof(int) * 2             //pid + program_counter
-                 + sizeof(int) * CANT_ESTADOS  //metricas_estado
-                 + sizeof(long) * CANT_ESTADOS //metricas_tiempo
-                 + sizeof(int);                //estado_actual (es un int por enum)
-                 +timestamp_length;
+    uint32_t offset = 0; // Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
 
-    buffer->stream = malloc(buffer->size);  //Reservamos memoria para el stream
-    buffer->offset = 0;  //Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
+    // Se copian los datos en el stream y se avanza con el offset:
+    memcpy(stream+offset, &pcb->pid, sizeof(pcb->pid));
+    offset += sizeof(pcb->pid);
 
-    //Se copian los datos en el stream y se avanza con el offset:
-    memcpy((char*)buffer->stream + buffer->offset, &(pcb->pid), sizeof(int));
-    buffer->offset += sizeof(int);
+    memcpy(stream+offset, &pcb->program_counter, sizeof(pcb->program_counter));
+    offset += sizeof(pcb->program_counter);
 
-    memcpy((char*)buffer->stream + buffer->offset, &(pcb->program_counter), sizeof(int));
-    buffer->offset += sizeof(int);
+    memcpy(stream + offset, pcb->metricas_estado, sizeof(pcb->metricas_estado));
+    offset += sizeof(pcb->metricas_estado);
 
-    memcpy((char*)buffer->stream + buffer->offset, pcb->metricas_estado, sizeof(int) * CANT_ESTADOS);
-    buffer->offset += sizeof(int) * CANT_ESTADOS;
+    memcpy(stream + offset, pcb->metricas_tiempo, sizeof(pcb->metricas_tiempo));
+    offset += sizeof(pcb->metricas_tiempo);
 
-    memcpy((char*)buffer->stream + buffer->offset, pcb->metricas_tiempo, sizeof(long) * CANT_ESTADOS);
-    buffer->offset += sizeof(long) * CANT_ESTADOS;
+    memcpy(buffer->stream + offset, &pcb->timestamp_entrada_estado, sizeof(pcb->timestamp_entrada_estado));
+    offset += sizeof(pcb->timestamp_entrada_estado);
 
-    memcpy((char*)buffer->stream + buffer->offset, &(pcb->estado_actual), sizeof(int)); //Se pone sizeof(int) porque el estado_actual es un numero dado por enum
-    buffer->offset += sizeof(int);
+    memcpy(stream + offset, &pcb->estado_actual, sizeof(pcb->estado_actual));
+    offset += sizeof(pcb->estado_actual);
 
-    memcpy((char*)buffer->stream + buffer->offset, &(timestamp_length), sizeof(int));
-    buffer->offset += sizeof(int);
-
-    memcpy(buffer->stream + buffer->offset, pcb->timestamp_entrada_estado, timestamp_length);
-    buffer->offset += timestamp_length;
-
+    buffer->size = offset;
+    buffer->stream = stream;
     return buffer;
 }
 
-//Deserializamos el PCB:
+// Deserializamos el PCB:
 PCB* deserializar_pcb(t_buffer* buffer) {
-    PCB* pcb = malloc(sizeof(PCB));
-    void* stream = buffer->stream;
+    PCB* pcb = malloc_o_abort(sizeof(PCB));
+    uint8_t* stream = buffer->stream;
 
-    memcpy(&(pcb->pid), stream, sizeof(int));
-    stream += sizeof(int);
+    memcpy(&pcb->pid, stream, sizeof(pcb->pid));
+    stream += sizeof(pcb->pid);
 
-    memcpy(&(pcb->program_counter), stream, sizeof(int));
-    stream += sizeof(int);
+    memcpy(&pcb->program_counter, stream, sizeof(pcb->program_counter));
+    stream += sizeof(pcb->program_counter);
 
-    memcpy(&(pcb->metricas_estado), stream, sizeof(int) * CANT_ESTADOS);
-    stream += sizeof(int) * CANT_ESTADOS;
+    memcpy(&pcb->metricas_estado, stream, sizeof(pcb->metricas_estado));
+    stream += sizeof(pcb->metricas_estado);
 
-    memcpy(&(pcb->metricas_tiempo), stream, sizeof(long) * CANT_ESTADOS);
-    stream += sizeof(long) * CANT_ESTADOS;
+    memcpy(&pcb->metricas_tiempo, stream, sizeof(pcb->metricas_tiempo));
+    stream += sizeof(pcb->metricas_tiempo);
 
-    memcpy(&(pcb->estado_actual), stream, sizeof(int)); //Se pone sizeof(int) porque el estado_actual es un numero dado por enum
+    memcpy(&pcb->timestamp_entrada_estado, stream, sizeof(pcb->timestamp_entrada_estado));
+    stream += sizeof(pcb->timestamp_entrada_estado);
 
-    int timestamp_length = 0;
-    memcpy(&timestamp_length, stream, sizeof(int));
-    stream += sizeof(int);
-
-    pcb->timestamp_entrada_estado = malloc(timestamp_length);
-    memcpy(pcb->timestamp_entrada_estado, stream, timestamp_length);
+    memcpy(&pcb->estado_actual, stream, sizeof(pcb->estado_actual));
 
     free(buffer->stream);
     free(buffer);
-
     return pcb;
 }

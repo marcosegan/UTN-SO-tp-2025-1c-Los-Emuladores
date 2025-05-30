@@ -3,38 +3,40 @@
 
 #include <stdint.h>
 #include <stdlib.h>
-#include <commons/log.h>
-#include <commons/temporal.h>
 #include <string.h>
 
-#define CANT_ESTADOS 7
+#include <commons/log.h>
+#include <commons/temporal.h>
 
-extern const char* nombres_estados[];
+// Los enums siempre son int, comienzan en 0 (salvo que se les asigne
+// explícitamente un valor inicial) y van incrementando de a 1
 typedef enum {
-    ESTADO_NEW, // 0
-    ESTADO_READY, // 1
-    ESTADO_EXEC, // 2
-    ESTADO_BLOCKED, // 3
-    ESTADO_SUSP_BLOCKED, // 4
-    ESTADO_SUSP_READY, // 5
-    ESTADO_EXIT // 6
+    ESTADO_NEW,
+    ESTADO_READY,
+    ESTADO_EXEC,
+    ESTADO_BLOCKED,
+    ESTADO_SUSP_BLOCKED,
+    ESTADO_SUSP_READY,
+    ESTADO_EXIT,
+    CANT_ESTADOS
 } EstadoProceso;
 
 typedef struct {
     int pid;
     int program_counter;
-    int metricas_estado[CANT_ESTADOS];  //Cantidad de veces que pasa por cada estado
-    long metricas_tiempo[CANT_ESTADOS]; //Tiempo total que se queda en cada estado (en milisegundos)
-    char* timestamp_entrada_estado; //Se guarda el momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)
+    int metricas_estado[CANT_ESTADOS];  // Cantidad de veces que pasa por cada estado
+    long metricas_tiempo[CANT_ESTADOS]; // Tiempo total que se queda en cada estado (en milisegundos)
+    int64_t timestamp_entrada_estado; // Se guarda el momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)
     EstadoProceso estado_actual;
 } PCB;
 
-//Struct para serializar el PCB:
+// Struct para serializar el PCB:
 typedef struct {
-    uint32_t size;   //Cuantos bytes tendra el buffer
-    uint32_t offset; //Desplazamiento actual ((donde estamos escribiendo/leyendo dentro del stream)
-    void* stream;    //buffer real con los datos
+    uint32_t size; // Cuántos bytes tendrá el buffer
+    void* stream;  // Buffer real con los datos
 } t_buffer;
+
+const char *nombre_estado(EstadoProceso estado);
 
 PCB* crear_pcb(int pid); //Se crea un PCB
 

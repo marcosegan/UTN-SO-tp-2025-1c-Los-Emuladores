@@ -1,5 +1,5 @@
 #include <assert.h>
-#include <math.h>
+#include <utils/hello.h>
 #include <utils/matematica.h>
 
 // TODO: Necesito una función leer_memoria() o pedir_palabra() o similar.

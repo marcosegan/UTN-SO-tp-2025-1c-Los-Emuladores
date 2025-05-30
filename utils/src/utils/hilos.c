@@ -38,7 +38,6 @@ static void *hilo_atender_conexiones(void *argumento) {
     for(int h = 0; h < cantidad_hilos; h++) {
         pthread_join(hilos[h]->descriptor, NULL);
         close(hilos[h]->cliente);
-        free(hilos[h]->datos);
         free(hilos[h]);
     }
     free(hilos);
