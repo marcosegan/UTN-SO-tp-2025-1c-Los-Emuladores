@@ -41,8 +41,7 @@ PCB* crear_pcb(int pid) {
 
     //Inicializamos el estado del PCB en New:
 
-    const bool este_codigo_no_esta_implementado = true;
-    assert(este_codigo_no_esta_implementado);
+    assert(false && "Este código no está implementado");
     nuevo_pcb->timestamp_entrada_estado = temporal_gettime(NULL);
 
     nuevo_pcb->estado_actual = ESTADO_NEW;
@@ -55,8 +54,7 @@ void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
 
     if (pcb->estado_actual != nuevo_estado) { //Si el estado actual es distinto del nuevo estado, actualizamos las métricas
 
-        const bool este_codigo_no_esta_implementado = true;
-        assert(este_codigo_no_esta_implementado);
+        assert(false && "Este código no está implementado");
         int64_t timestamp_salida_estado = temporal_gettime(NULL);
 
         //int64_t tiempo = temporal_diff(timestamp_salida_estado, pcb->timestamp_entrada_estado);
