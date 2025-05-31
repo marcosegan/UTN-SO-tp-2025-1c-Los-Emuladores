@@ -22,11 +22,13 @@ typedef enum {
 } EstadoProceso;
 
 typedef struct {
-    int pid;
-    int program_counter;
-    int metricas_estado[CANT_ESTADOS];  // Cantidad de veces que pasa por cada estado
-    long metricas_tiempo[CANT_ESTADOS]; // Tiempo total que se queda en cada estado (en milisegundos)
-    int64_t timestamp_entrada_estado; // Se guarda el momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)
+    unsigned pid;
+    unsigned program_counter;
+    unsigned metricas_estado[CANT_ESTADOS];  // Cantidad de veces que pasa por cada estado
+    int64_t metricas_tiempo[CANT_ESTADOS]; // Tiempo total que se queda en cada estado (en milisegundos)
+    int64_t timestamp_entrada_estado; // Momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)
+    t_temporal *temporizador; // No sé dónde poner esto ni si haría falta serializarlo pero estoy
+                              // seguro que en algún lado tiene que ir
     EstadoProceso estado_actual;
 } PCB;
 

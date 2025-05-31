@@ -35,14 +35,16 @@ PCB* crear_pcb(int pid) {
     nuevo_pcb->pid = pid; //Asignamos al PCB del nuevo proceso un pid
     nuevo_pcb->program_counter = 0; //Inicializás el contador del PCB en 0
 
-    //Inicializamos métricas en 0:
-    memset(nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));
-    memset(nuevo_pcb->metricas_tiempo, 0, sizeof(nuevo_pcb->metricas_tiempo));
+    // Inicializamos métricas en 0:
+    memset(&nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));
+    memset(&nuevo_pcb->metricas_tiempo, 0, sizeof(nuevo_pcb->metricas_tiempo));
 
-    //Inicializamos el estado del PCB en New:
+    // Inicializamos el estado del PCB en New:
 
-    assert(false && "Este código no está implementado");
-    nuevo_pcb->timestamp_entrada_estado = temporal_gettime(NULL);
+    nuevo_pcb->temporizador = temporal_create();
+    if (nuevo_pcb->temporizador == NULL)
+        abort();
+    nuevo_pcb->timestamp_entrada_estado = temporal_gettime(nuevo_pcb->temporizador);
 
     nuevo_pcb->estado_actual = ESTADO_NEW;
     log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->pid);
@@ -54,8 +56,7 @@ void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
 
     if (pcb->estado_actual != nuevo_estado) { //Si el estado actual es distinto del nuevo estado, actualizamos las métricas
 
-        assert(false && "Este código no está implementado");
-        int64_t timestamp_salida_estado = temporal_gettime(NULL);
+        int64_t timestamp_salida_estado = temporal_gettime(pcb->temporizador);
 
         //int64_t tiempo = temporal_diff(timestamp_salida_estado, pcb->timestamp_entrada_estado);
         int64_t tiempo = timestamp_salida_estado - pcb->timestamp_entrada_estado;
@@ -93,6 +94,9 @@ void loggear_metricas_estado(PCB* pcb) {
 
 // Liberamos la memoria reservada para el PCB:
 void destruir_pcb(PCB* pcb) {
+    if (pcb != NULL) {
+        temporal_destroy(pcb->temporizador);
+    }
     // free(NULL) no hace nada, según el estándar de C.
     free(pcb);
 }
