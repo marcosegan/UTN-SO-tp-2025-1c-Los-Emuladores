@@ -154,10 +154,7 @@ function cartelGrande {
 cartelGrande "COMPILANDO"
 
 # Compilar los proyectos y abortar si alguno falla.
-make -C cpu debug && \
-    make -C io debug && \
-    make -C kernel debug && \
-    make -C memoria debug || exit
+make || exit
 
 cartelGrande "COMPILACIÓN FINALIZADA"
 
