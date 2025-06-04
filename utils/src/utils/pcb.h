@@ -8,6 +8,8 @@
 #include <commons/log.h>
 #include <commons/temporal.h>
 
+#include <utils/serializacion.h>
+
 // Los enums siempre son int, comienzan en 0 (salvo que se les asigne
 // explícitamente un valor inicial) y van incrementando de a 1
 typedef enum {
@@ -32,17 +34,13 @@ typedef struct {
     EstadoProceso estado_actual;
 } PCB;
 
-// Struct para serializar el PCB:
-typedef struct {
-    uint32_t size; // Cuántos bytes tendrá el buffer
-    void* stream;  // Buffer real con los datos
-} t_buffer;
-
+// Asocia una string a cada estado para darle un nombre. Tiene un assert para pescar bugs
 const char *nombre_estado(EstadoProceso estado);
 
 PCB* crear_pcb(int pid); //Se crea un PCB
+// Registra las métricas del PCB en el logger
+void loggear_metricas_estado(const PCB* pcb);
 
-void loggear_metricas_estado(PCB* pcb); //Registra las metricas del PCB en el logger
 
 void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo); //Actualiza el estado del proceso
 
@@ -54,8 +52,17 @@ void actualizar_program_counter(PCB* pcb, int nuevo_pc); /*
 El Kernel le pasa un PCB a la CPU, y esta despues de ejecutar una instruccion, actualiza el PC del PCB y se lo devuelve actualizado al Kernel
 */
 
-t_buffer* serializar_pcb(PCB* pcb); //Serializa el PCB para poder enviarselo a la CPU
 
+/*
+ * Uso:
+ *
+ *  t_buffer *buffer = serializar_pcb(&pcb);
+ *  (...)
+ *  free(buffer->stream);
+ *  free(buffer);
+ *
+ */
+t_buffer* serializar_pcb(PCB* pcb);
 PCB* deserializar_pcb(t_buffer* buffer);
 
 #endif

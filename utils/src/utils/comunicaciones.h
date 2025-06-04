@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <commons/log.h>
 #include <utils/hello.h>
+#include <utils/serializacion.h>
 #include "pcb.h"
 #include "sockets.h"
 

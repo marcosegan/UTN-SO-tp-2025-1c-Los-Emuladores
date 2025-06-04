@@ -1,9 +1,15 @@
+#include <assert.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
 #include "comunicaciones.h"
 #include "hello.h"
 
+#include <utils/wrappers.h>
+
+#include <utils/serializacion.h>
+
+// Esta config no se carga nunca, salvo que quitemos la config creada en el main() de todos los módulos
 t_config* config;
 
 void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta);
@@ -13,59 +19,56 @@ void encolar_ready(PCB *pcb) {}
 //Enviar y Recibir PCBs:
 
 void enviar_pcb(t_socket socket_conexion, PCB* pcb) {
-    t_buffer* buffer = serializar_pcb(pcb);  //Serializamos el PCB
+    t_buffer* buffer = serializar_pcb(pcb);
 
-    t_paquete* paquete = malloc(sizeof(t_paquete)); //Creamos el paquete con el código de operación correspondiente
-    paquete->codigo_operacion = OP_PCB;
-    paquete->buffer = buffer;
+    // Armamos el paquete con el código de operación correspondiente:
+    uint8_t codigo_operacion = OP_PCB;
 
-    //Armamos el paquete:
-    int tamanio_total = sizeof(uint8_t) + sizeof(uint32_t) + buffer->size;
-    void* a_enviar = malloc(tamanio_total);
-    int offset = 0;
+    unsigned tamanio_total = sizeof(codigo_operacion)
+                           + sizeof(buffer->size)
+                           + buffer->size;
 
-    memcpy((char*)a_enviar + offset, &(paquete->codigo_operacion), sizeof(uint8_t));
-    offset += sizeof(uint8_t);
+    uint8_t *a_enviar = malloc_o_abort(tamanio_total);
 
-    memcpy((char*)a_enviar + offset, &(buffer->size), sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-
-    memcpy((char*)a_enviar + offset, buffer->stream, buffer->size);
+    // Serializamos
+    uint32_t offset = 0;
+    agregar_bytes_al_stream(a_enviar, &offset, &codigo_operacion, sizeof(codigo_operacion));
+    agregar_bytes_al_stream(a_enviar, &offset, &buffer->size, sizeof(buffer->size));
+    agregar_bytes_al_stream(a_enviar, &offset, buffer->stream, buffer->size);
 
     //Enviamos el paquete:
-    enviar_bytes(socket_conexion, a_enviar, tamanio_total); //Usamos la funcion enviar_bytes de sockets.c
-
+    enviar_bytes(socket_conexion, a_enviar, tamanio_total);
     free(a_enviar);
+
     free(buffer->stream);
     free(buffer);
-    free(paquete);
 }
 
 PCB* recibir_pcb(t_socket socket_conexion) {
-    t_paquete* paquete = malloc(sizeof(t_paquete));
-    paquete->buffer = malloc(sizeof(t_buffer));
+
+    t_paquete paquete;
+    paquete.buffer = malloc_o_abort(sizeof(t_buffer));
 
     //Recibimos el OP:
-    recibir_bytes(socket_conexion, &(paquete->codigo_operacion), sizeof(uint8_t));
+    recibir_bytes(socket_conexion, &(paquete.codigo_operacion), sizeof(uint8_t));
 
     //Recibimos tamaño del buffer:
-    recibir_bytes(socket_conexion, &(paquete->buffer->size), sizeof(uint32_t));
+    recibir_bytes(socket_conexion, &(paquete.buffer->size), sizeof(uint32_t));
 
     //Recibimos el contenido del buffer (stream):
-    paquete->buffer->stream = malloc(paquete->buffer->size);
-    recibir_bytes(socket_conexion, paquete->buffer->stream, paquete->buffer->size);
+    paquete.buffer->stream = malloc(paquete.buffer->size);
+    recibir_bytes(socket_conexion, paquete.buffer->stream, paquete.buffer->size);
 
     PCB* pcb = NULL; //Inicializamos el PCB "vacio"
 
-    if (paquete->codigo_operacion == OP_PCB) {
-        pcb = deserializar_pcb(paquete->buffer); //Llenamos el PCB vacio con el PCB que enviamos
+    if (paquete.codigo_operacion == OP_PCB) {
+        pcb = deserializar_pcb(paquete.buffer); //Llenamos el PCB vacio con el PCB que enviamos
     } else {
-        log_error(logger, "Codigo de operacion no reconocido: %d", paquete->codigo_operacion);
+        log_error(logger, "Codigo de operacion no reconocido: %d", paquete.codigo_operacion);
     }
 
-    free(paquete->buffer->stream);
-    free(paquete->buffer);
-    free(paquete);
+    free(paquete.buffer->stream);
+    free(paquete.buffer);
 
     return pcb;
 }
@@ -165,25 +168,29 @@ void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* p
     enviar_respuesta_cpu(socket_kernel, respuesta);
 }
 
-void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta) {
-    uint8_t codigo_operacion = OP_RESPUESTA_CPU;
-    int tamanio_total = sizeof(uint8_t) + sizeof(uint32_t) + sizeof(uint8_t);
-    void* buffer = malloc(tamanio_total);
-    int offset = 0;
+static void serializar_respuesta_y_cop(t_buffer *resultado, const respuesta_cpu *respuesta, uint8_t codigo_operacion) {
 
-    memcpy((char*)buffer + offset, &codigo_operacion, sizeof(uint8_t));
-    offset += sizeof(uint8_t);
+    const unsigned tamanio_total = sizeof(respuesta->pid)
+                                 + sizeof(respuesta->motivo)
+                                 + sizeof(codigo_operacion);
+    uint8_t *buffer = malloc_o_abort(tamanio_total);
 
-    memcpy((char*)buffer + offset, &(respuesta->pid), sizeof(uint32_t));
-    offset += sizeof(uint32_t);
+    unsigned offset = 0;
+    agregar_bytes_al_stream(buffer, &offset, &codigo_operacion, sizeof(codigo_operacion));
+    agregar_bytes_al_stream(buffer, &offset, &respuesta->pid, sizeof(respuesta->pid));
+    agregar_bytes_al_stream(buffer, &offset, &respuesta->motivo, sizeof(respuesta->motivo));
 
-    memcpy((char*)buffer + offset, &(respuesta->motivo), sizeof(uint8_t));
+    assert(offset <= tamanio_total);
 
-    enviar_bytes(socket_kernel, buffer, tamanio_total);
-
-    free(buffer);
+    resultado->size = tamanio_total;
+    resultado->stream = buffer;
 }
 
+void enviar_respuesta_cpu(t_socket socket_kernel, respuesta_cpu* respuesta) {
+    t_buffer buffer_serializado;
+    serializar_respuesta_y_cop(&buffer_serializado, respuesta, OP_RESPUESTA_CPU);
+    enviar_bytes(socket_kernel, buffer_serializado.stream, buffer_serializado.size);
+}
 //Comunicacion Kernel-Memoria:
 
 //Funcion que consulta a Memoria si hay espacio disponible para nuevos procesos
