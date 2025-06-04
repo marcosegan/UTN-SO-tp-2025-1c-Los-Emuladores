@@ -28,13 +28,17 @@ clean:
 	$(MAKE) clean -C utils
 
 $(CPU): $(DEP_UTILS) $(DEP_CPU)
+	$(MAKE) $(TARGET) -C utils
 	$(MAKE) $(TARGET) -C cpu
 
 $(IO): $(DEP_UTILS) $(DEP_IO)
+	$(MAKE) $(TARGET) -C utils
 	$(MAKE) $(TARGET) -C io
 
 $(KERNEL): $(DEP_UTILS) $(DEP_KERNEL)
+	$(MAKE) $(TARGET) -C utils
 	$(MAKE) $(TARGET) -C kernel
 
 $(MEMORIA): $(DEP_UTILS) $(DEP_MEMORIA)
+	$(MAKE) $(TARGET) -C utils
 	$(MAKE) $(TARGET) -C memoria
