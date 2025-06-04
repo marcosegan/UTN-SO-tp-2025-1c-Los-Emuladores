@@ -44,9 +44,11 @@ typedef struct {
 } respuesta_cpu;
 
 void enviar_pcb_a_cpu(t_socket socket_dispatch, PCB* pcb);
+bool consultar_espacio_en_memoria(void);
 
-void ciclo_instruccion(t_socket socket_kernel, t_socket socket_memoria); //Por ahora la usamos para probar
+respuesta_cpu* recibir_respuesta_de_cpu(t_socket socket_dispatch);
 
-void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb);
+// Esto lo hace el Kernel o el CPU?
+//void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb);
 
 #endif

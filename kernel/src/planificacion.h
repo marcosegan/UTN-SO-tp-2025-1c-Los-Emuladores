@@ -3,10 +3,13 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+
 #include <commons/log.h>
-#include "pcb.h"
-#include "hello.h"
-#include "comunicaciones.h"
+
+#include <utils/comunicaciones.h>
+#include <utils/hello.h>
+
+#include "kernel_pcb.h"
 
 extern t_list *cola_new;  //Cola para los procesos en NEW
 extern t_list *cola_ready;  //Cola para los procesos en READY

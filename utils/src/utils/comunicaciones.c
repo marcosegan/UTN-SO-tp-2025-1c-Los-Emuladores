@@ -107,30 +107,7 @@ respuesta_cpu* recibir_respuesta_de_cpu(t_socket socket_dispatch) {
     return respuesta;
 }
 
-void ciclo_instruccion(t_socket socket_kernel, t_socket socket_memoria) {
-    while (true) {
-        PCB* pcb = recibir_pcb(socket_kernel);
-        if (pcb == NULL) {
-            log_error(logger, "Error al recibir PCB.");
-            break;
-        }
-
-        log_info(logger, "Recibido PCB del proceso %d con PC=%d", pcb->pid, pcb->program_counter);
-
-        //Simulación de ejecución
-        sleep(1);
-
-        //Simulamos que terminó el proceso
-        respuesta_cpu* respuesta = malloc(sizeof(respuesta_cpu));
-        respuesta->pid = pcb->pid;
-        respuesta->motivo = MOTIVO_FIN;
-
-        manejar_devolucion_proceso(respuesta, pcb);
-
-        destruir_pcb(pcb);
-        free(respuesta);
-    }
-}
+#if 0 // Esto lo hace el Kernel o el CPU?
 
 void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb) {
     if (respuesta == NULL || pcb == NULL) {
@@ -167,6 +144,7 @@ void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* p
      //Enviar respuesta al kernel:
     enviar_respuesta_cpu(socket_kernel, respuesta);
 }
+#endif
 
 static void serializar_respuesta_y_cop(t_buffer *resultado, const respuesta_cpu *respuesta, uint8_t codigo_operacion) {
 

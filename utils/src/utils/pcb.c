@@ -24,53 +24,6 @@ const char *nombre_estado(EstadoProceso estado) {
     return nombres_estados[estado];
 }
 
-PCB* crear_pcb(int pid) {
-    PCB* nuevo_pcb = malloc(sizeof(PCB)); // Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
-
-    if (nuevo_pcb == NULL) {
-        log_error(logger, "Error al crear el PCB: %s", strerror(errno));
-        abort();
-    }
-
-    nuevo_pcb->pid = pid; //Asignamos al PCB del nuevo proceso un pid
-    nuevo_pcb->program_counter = 0; //Inicializás el contador del PCB en 0
-
-    // Inicializamos métricas en 0:
-    memset(&nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));
-    memset(&nuevo_pcb->metricas_tiempo, 0, sizeof(nuevo_pcb->metricas_tiempo));
-
-    // Inicializamos el estado del PCB en New:
-
-    nuevo_pcb->temporizador = temporal_create();
-    if (nuevo_pcb->temporizador == NULL)
-        abort();
-    nuevo_pcb->timestamp_entrada_estado = temporal_gettime(nuevo_pcb->temporizador);
-
-    nuevo_pcb->estado_actual = ESTADO_NEW;
-    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->pid);
-
-    return nuevo_pcb;
-}
-
-void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
-
-    if (pcb->estado_actual != nuevo_estado) { //Si el estado actual es distinto del nuevo estado, actualizamos las métricas
-
-        int64_t timestamp_salida_estado = temporal_gettime(pcb->temporizador);
-
-        //int64_t tiempo = temporal_diff(timestamp_salida_estado, pcb->timestamp_entrada_estado);
-        int64_t tiempo = timestamp_salida_estado - pcb->timestamp_entrada_estado;
-
-        pcb->metricas_estado[pcb->estado_actual]++;
-        pcb->metricas_tiempo[pcb->estado_actual] += tiempo;
-
-        pcb->timestamp_entrada_estado = timestamp_salida_estado;
-
-        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->pid, nombre_estado(pcb->estado_actual), nombre_estado(nuevo_estado));
-    }
-    pcb->estado_actual = nuevo_estado; //Actualizamos el estado en el que estaba al nuevo estado
-}
-
 // Registramos las metricas de estado en el logger:
 void loggear_metricas_estado(const PCB* pcb) {
     char buffer[512]; // Un buffer para armar el string completo

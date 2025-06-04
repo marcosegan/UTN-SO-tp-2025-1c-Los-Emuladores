@@ -1,16 +1,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <commons/log.h>
+
 #include "planificacion.h"
-
-bool consultar_espacio_en_memoria(PCB *pcb)
-{
-    return true;
-}
-
-respuesta_cpu *recibir_respuesta_de_cpu(t_socket socket_dispatch) {
-    return NULL;
-}
 
 t_list* cola_new = NULL;
 t_list* cola_ready = NULL;
@@ -36,7 +28,7 @@ void mover_a_ready() {
     if (cola_new != NULL && list_size(cola_new) > 0) {
         PCB *pcb = list_get(cola_new, 0); //Agarramos el primer proceso de la cola de NEW
 
-        if (consultar_espacio_en_memoria(NULL)) { // Verificamos si hay espacio en la memoria para este proceso (FALTA IMPLEMENTAR)
+        if (consultar_espacio_en_memoria()) { // Verificamos si hay espacio en la memoria para este proceso (FALTA IMPLEMENTAR)
             list_remove(cola_new, 0);
 
              if (cola_ready == NULL) {
@@ -85,7 +77,8 @@ void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kerne
     respuesta_cpu* respuesta = recibir_respuesta_de_cpu(socket_dispatch);
 
     // Paso 5: Reaccionar según motivo de finalización
-    devolucion_proceso(socket_kernel, respuesta, pcb);
+    // devolucion_proceso es del Kernel o de la CPU??
+    //devolucion_proceso(socket_kernel, respuesta, pcb);
 
     // Liberar si corresponde
     free(respuesta);

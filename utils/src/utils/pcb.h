@@ -1,3 +1,9 @@
+/*
+ * Estructuras de datos y funciones relacionadas a la PCB que no son
+ * específicas a un módulo en particular, sino que pueden ser utilizadas por
+ * cualquiera (De todos modos creo que sólo van a exportarse a Kernel y CPU)
+ *
+ */
 #ifndef PCB_H
 #define PCB_H
 
@@ -37,21 +43,8 @@ typedef struct {
 // Asocia una string a cada estado para darle un nombre. Tiene un assert para pescar bugs
 const char *nombre_estado(EstadoProceso estado);
 
-PCB* crear_pcb(int pid); //Se crea un PCB
 // Registra las métricas del PCB en el logger
 void loggear_metricas_estado(const PCB* pcb);
-
-
-void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo); //Actualiza el estado del proceso
-
-void destruir_pcb(PCB* pcb); //Libera la memoria reservada para un PCB
-
-int generar_pid(); //Genera un PID unico para cada PCB nuevo
-
-void actualizar_program_counter(PCB* pcb, int nuevo_pc); /*
-El Kernel le pasa un PCB a la CPU, y esta despues de ejecutar una instruccion, actualiza el PC del PCB y se lo devuelve actualizado al Kernel
-*/
-
 
 /*
  * Uso:
