@@ -1,8 +1,6 @@
 #ifndef MEMORIA_H_
 #define MEMORIA_H_
 
-#include "hello.h"
-#include "comunicaciones.h"
 #include <utils/hello.h>
 
 //CONFIG

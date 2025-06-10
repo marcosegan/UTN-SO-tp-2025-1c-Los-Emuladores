@@ -1,7 +1,8 @@
 #ifndef UTILS_HILOS_H_
 #define UTILS_HILOS_H_
 
-#include "hello.h"
+#include "base.h"
+#include "sockets.h"
 
 typedef struct {
     /*

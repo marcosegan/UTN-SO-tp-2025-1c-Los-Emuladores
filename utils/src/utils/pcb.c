@@ -1,11 +1,6 @@
 #include "pcb.h"
-#include "hello.h"
-#include <string.h>
-#include <stdio.h>
 
-#include <utils/wrappers.h>
-
-#include <assert.h>
+#include <utils/base.h>
 
 const char *nombre_estado(EstadoProceso estado) {
 

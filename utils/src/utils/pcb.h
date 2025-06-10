@@ -7,13 +7,10 @@
 #ifndef PCB_H
 #define PCB_H
 
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include <commons/log.h>
 #include <commons/temporal.h>
 
+#include <utils/base.h>
 #include <utils/serializacion.h>
 
 // Los enums siempre son int, comienzan en 0 (salvo que se les asigne

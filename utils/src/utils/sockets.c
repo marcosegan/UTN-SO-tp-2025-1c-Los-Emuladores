@@ -1,5 +1,5 @@
-#include <utils/hello.h>
-#include <utils/wrappers.h>
+#include "sockets.h"
+#include "base.h"
 
 #define TIEMPO_ENTRE_INTENTOS_DE_CONEXION 1 // En segundos
 #define INTENTOS_DE_CONEXION 30

@@ -5,13 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Struct originalmente pensada para serializar el PCB, pero que se puede
-// generalizar a otros usos
-typedef struct {
-    uint32_t size; // Cuántos bytes tendrá el buffer
-    void* stream;  // Buffer real con los datos
-} t_buffer;
-
 /* Para serializar con un poquito más de declaratividad.
  *
  * Copia una cierta cantidad de bytes al stream en el offset actual, y luego

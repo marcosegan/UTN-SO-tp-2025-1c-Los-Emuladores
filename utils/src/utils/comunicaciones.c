@@ -1,13 +1,9 @@
-#include <assert.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <commons/log.h>
 #include "comunicaciones.h"
-#include "hello.h"
 
-#include <utils/wrappers.h>
-
+#include <utils/base.h>
 #include <utils/serializacion.h>
+
+#include <commons/log.h>
 
 // Esta config no se carga nunca, salvo que quitemos la config creada en el main() de todos los módulos
 t_config* config;
