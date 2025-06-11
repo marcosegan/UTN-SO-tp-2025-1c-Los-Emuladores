@@ -76,11 +76,21 @@ void *hilo_atender_io (void *arg) {
     return NULL;
 }
 
+void enviar_pseudocodigo(t_socket sock_memoria, char *filename)
+{
+    t_buffer contenidos = abrir_archivo_readonly(filename);
+    log_trace(logger, "contenidos: \n%*s\n", contenidos.size, (char*)contenidos.stream);
+
+    enviar_string(sock_memoria, "PSEUDOCODIGO");
+    enviar_bytes_con_tamanio(sock_memoria, contenidos.stream, &contenidos.size);
+
+    cerrar_archivo(&contenidos);
+}
+
 
 int main(int argc, char* argv[]) {
 
     struct argumentos args = procesar_argumentos(argc, argv);
-
 
     t_config *config = iniciar_config("kernel.cfg");
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
@@ -120,6 +130,7 @@ int main(int argc, char* argv[]) {
     }
     enviar_string(socket_cliente_memoria, "HOLA SOY KERNEL");
 
+    enviar_pseudocodigo(socket_cliente_memoria, args.archivo_pseudocodigo);
 
     // Esperar a que finalicen los hilos. Ellos deberían encargarse de cerrar sus
     // conexiones
@@ -128,7 +139,7 @@ int main(int argc, char* argv[]) {
     error = pthread_join(servidor_io.hilo_principal, NULL);
 
 
-    log_debug(logger, "Modulo Kernel finalizado");
+    log_debug(logger, "Módulo Kernel finalizado");
     log_destroy(logger);
     config_destroy(config);
     return 0;

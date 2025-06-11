@@ -3,7 +3,16 @@
 #include <utils/hilos.h>
 
 void atender_kernel(HiloDeRespuesta *hilo) {
-    //saludo_como_servidor(hilo->cliente, "Copiado Kernel, soy la Memoria");
+    char *orden = recibir_string(hilo->cliente);
+
+    if (!strcmp(orden, "PSEUDOCODIGO")) {
+        char *pseudocodigo = recibir_string(hilo->cliente);
+        log_trace(logger, "pseudocodigo: \n%s\n", pseudocodigo);
+
+        //estructurar_pseudocodigo(pseudocodigo);
+    }
+
+    free(orden);
 }
 
 void atender_cpu(HiloDeRespuesta *hilo, int identificador) {

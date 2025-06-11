@@ -1,5 +1,7 @@
 #include "sockets.h"
+
 #include "base.h"
+#include "serializacion.h"
 
 #define TIEMPO_ENTRE_INTENTOS_DE_CONEXION 1 // En segundos
 #define INTENTOS_DE_CONEXION 30
@@ -157,23 +159,23 @@ void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaj
     }
 }
 
+void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_longitud_mensaje *cantidad_bytes) {
+
+    const t_longitud_mensaje longitud_datos = sizeof(t_longitud_mensaje)+*cantidad_bytes;
+
+    uint8_t *datos_serializados = malloc_o_abort(longitud_datos);
+    { // Serializar
+        unsigned offset = 0;
+        agregar_bytes_al_stream(datos_serializados, &offset, cantidad_bytes, sizeof(*cantidad_bytes));
+        agregar_bytes_al_stream(datos_serializados, &offset, bytes, *cantidad_bytes);
+    }
+    enviar_bytes(socket_conexion, datos_serializados, longitud_datos);
+    free(datos_serializados);
+}
+
 void enviar_string(t_socket socket_conexion, char *mensaje) {
     const t_longitud_mensaje longitud = string_length(mensaje);
-    const t_longitud_mensaje longitud_datos = sizeof(t_longitud_mensaje)+longitud;
-
-    uint8_t *datos = malloc_o_abort(longitud_datos);
-
-    {
-        uint8_t *datos_ptr = datos;
-        memcpy(datos_ptr, &longitud, sizeof(longitud));
-        datos_ptr += sizeof(longitud);
-
-        memcpy(datos_ptr, mensaje, longitud);
-        datos_ptr += longitud;
-
-        enviar_bytes(socket_conexion, datos, longitud_datos);
-    }
-    free(datos);
+    enviar_bytes_con_tamanio(socket_conexion, mensaje, &longitud);
 }
 
 void recibir_bytes(t_socket socket_conexion, void *bytes, t_longitud_mensaje cantidad_bytes) {

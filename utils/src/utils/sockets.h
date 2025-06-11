@@ -1,8 +1,10 @@
 #ifndef UTILS_SOCKETS_H_
 #define UTILS_SOCKETS_H_
 
+#include <stdint.h>
+
 typedef int t_socket;
-typedef unsigned t_longitud_mensaje;
+typedef uint32_t t_longitud_mensaje;
 
 
 /*
@@ -33,6 +35,15 @@ t_socket aceptar_cliente(t_socket fd_escucha);
  */
 t_socket crear_socket_cliente(const char *ip, const char *puerto);
 
+
+/*
+ * Envía una cantidad variable de bytes.
+ *
+ * bytes puede apuntar a una string. Esto nos permite enviar una string "recortada"
+ *
+ * La función es compatible con recibir_string()
+ */
+void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_longitud_mensaje *cantidad_bytes);
 
 /*
  * Envía una string por el socket indicado. El receptor la podrá obtener llamando a recibir_string()

@@ -199,7 +199,7 @@ if [ -v RUN_KERNEL ] ; then
 
     pushd kernel >/dev/null
 
-    ejecutarConPrefijo '[KERNEL] ' bin/kernel 'procesoA' 10 &
+    ejecutarConPrefijo '[KERNEL] ' bin/kernel 'pseudocodigo_ejemplo.txt' 10 &
 
     popd >/dev/null
 
