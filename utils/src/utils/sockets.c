@@ -152,16 +152,16 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto) {
 //Funciones para enviar y recibir mensajes entre modulos, utilizando serialización:
 
 // Función wrapper para send, con logging de errores.
-void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaje cantidad_bytes) {
+void enviar_bytes(t_socket socket_conexion, const void *bytes, t_tamanio cantidad_bytes) {
     ssize_t bytes_enviados = send(socket_conexion, bytes, cantidad_bytes, 0);
     if (bytes_enviados == -1) {
         log_error(logger, "Error al enviar datos: %s", strerror(errno));
     }
 }
 
-void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_longitud_mensaje *cantidad_bytes) {
+void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_tamanio *cantidad_bytes) {
 
-    const t_longitud_mensaje longitud_datos = sizeof(t_longitud_mensaje)+*cantidad_bytes;
+    const t_tamanio longitud_datos = sizeof(t_tamanio)+*cantidad_bytes;
 
     uint8_t *datos_serializados = malloc_o_abort(longitud_datos);
     { // Serializar
@@ -174,11 +174,11 @@ void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const
 }
 
 void enviar_string(t_socket socket_conexion, char *mensaje) {
-    const t_longitud_mensaje longitud = string_length(mensaje);
+    const t_tamanio longitud = string_length(mensaje);
     enviar_bytes_con_tamanio(socket_conexion, mensaje, &longitud);
 }
 
-void recibir_bytes(t_socket socket_conexion, void *bytes, t_longitud_mensaje cantidad_bytes) {
+void recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes) {
     ssize_t bytes_recibidos = recv(socket_conexion, bytes, cantidad_bytes, 0);
     if (bytes_recibidos == -1) {
         log_error(logger, "Error al recibir datos: %s", strerror(errno));
@@ -187,7 +187,7 @@ void recibir_bytes(t_socket socket_conexion, void *bytes, t_longitud_mensaje can
 
 char *recibir_string(t_socket socket_conexion) {
 
-    t_longitud_mensaje cantidad_bytes;
+    t_tamanio cantidad_bytes;
     recibir_bytes(socket_conexion, &cantidad_bytes, sizeof(cantidad_bytes));
 
     // Dejo un caracter extra para el '\0'

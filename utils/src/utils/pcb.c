@@ -43,16 +43,16 @@ void loggear_metricas_estado(const PCB* pcb) {
 t_buffer* serializar_pcb(PCB* pcb) {
     t_buffer* buffer = malloc_o_abort(sizeof(t_buffer)); // Reservamos memoria para el struct t_buffer
 
-    uint32_t size = sizeof(pcb->pid)
-                  + sizeof(pcb->program_counter)
-                  + sizeof(pcb->metricas_estado)
-                  + sizeof(pcb->metricas_tiempo)
-                  + sizeof(pcb->timestamp_entrada_estado)
-                  + sizeof(pcb->estado_actual);
+    t_tamanio size = sizeof(pcb->pid)
+                   + sizeof(pcb->program_counter)
+                   + sizeof(pcb->metricas_estado)
+                   + sizeof(pcb->metricas_tiempo)
+                   + sizeof(pcb->timestamp_entrada_estado)
+                   + sizeof(pcb->estado_actual);
 
     uint8_t *const stream = malloc_o_abort(size); // Reservamos memoria para el stream
 
-    uint32_t offset = 0; // Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
+    t_tamanio offset = 0; // Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
 
     // Se copian los datos en el stream y se avanza con el offset:
     agregar_bytes_al_stream(stream, &offset, &pcb->pid, sizeof(pcb->pid));
@@ -70,7 +70,7 @@ t_buffer* serializar_pcb(PCB* pcb) {
 PCB* deserializar_pcb(t_buffer* buffer) {
     PCB* pcb = malloc_o_abort(sizeof(PCB));
 
-    uint32_t offset = 0;
+    t_tamanio offset = 0;
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->pid, sizeof(pcb->pid));
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->program_counter, sizeof(pcb->program_counter));
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->metricas_estado, sizeof(pcb->metricas_estado));

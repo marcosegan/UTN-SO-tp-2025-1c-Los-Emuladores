@@ -1,11 +1,13 @@
+/*
+ * Funciones para crear conexiones y enviar/recibir datos, y que ante cualquier
+ * error finalizan el programa con abort() con un respectivo mensaje de error.
+ */
 #ifndef UTILS_SOCKETS_H_
 #define UTILS_SOCKETS_H_
 
-#include <stdint.h>
+#include "base.h"
 
 typedef int t_socket;
-typedef uint32_t t_longitud_mensaje;
-
 
 /*
  * Crea un socket de escucha para atender a los clientes que se quieran conectar.
@@ -43,7 +45,7 @@ t_socket crear_socket_cliente(const char *ip, const char *puerto);
  *
  * La función es compatible con recibir_string()
  */
-void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_longitud_mensaje *cantidad_bytes);
+void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const t_tamanio *cantidad_bytes);
 
 /*
  * Envía una string por el socket indicado. El receptor la podrá obtener llamando a recibir_string()
@@ -56,7 +58,7 @@ void enviar_string(t_socket socket_conexion, char *mensaje);
  * Envía una cierta cantidad de bytes por el socket indicado.
  *
  */
-void enviar_bytes(t_socket socket_conexion, const void *bytes, t_longitud_mensaje cantidad_bytes);
+void enviar_bytes(t_socket socket_conexion, const void *bytes, t_tamanio cantidad_bytes);
 
 /*
  * Recibir un string por el socket. El emisor nos la trajo llamando a enviar_string().
@@ -70,7 +72,7 @@ char *recibir_string(t_socket socket_conexion);
  *
  * Se debe conocer de antemano la cantidad de bytes que recibiremos.
  */
-void recibir_bytes(t_socket socket_conexion, void *bytes, t_longitud_mensaje cantidad_bytes);
+void recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes);
 
 void saludo_como_servidor(t_socket fd_conexion, char *respuesta);
 void saludo_como_cliente(t_socket fd_conexion, char *mensaje_inicial);

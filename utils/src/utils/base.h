@@ -25,12 +25,15 @@
 // Logger global
 extern t_log *logger;
 
+// Para unificar los tipos de datos de los tamaños en los protocolos
+typedef uint32_t t_tamanio;
+
 /*
  * Struct originalmente pensada para serializar el PCB, pero que se puede
  * generalizar a otros usos
  */
 typedef struct {
-    uint32_t size; // Cuántos bytes tendrá el buffer
+    t_tamanio size; // Cuántos bytes tendrá el buffer
     void* stream;  // Buffer real con los datos
 } t_buffer;
 

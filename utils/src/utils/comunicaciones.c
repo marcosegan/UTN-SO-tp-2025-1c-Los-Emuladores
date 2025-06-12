@@ -27,7 +27,7 @@ void enviar_pcb(t_socket socket_conexion, PCB* pcb) {
     uint8_t *a_enviar = malloc_o_abort(tamanio_total);
 
     // Serializamos
-    uint32_t offset = 0;
+    t_tamanio offset = 0;
     agregar_bytes_al_stream(a_enviar, &offset, &codigo_operacion, sizeof(codigo_operacion));
     agregar_bytes_al_stream(a_enviar, &offset, &buffer->size, sizeof(buffer->size));
     agregar_bytes_al_stream(a_enviar, &offset, buffer->stream, buffer->size);
@@ -49,7 +49,7 @@ PCB* recibir_pcb(t_socket socket_conexion) {
     recibir_bytes(socket_conexion, &(paquete.codigo_operacion), sizeof(uint8_t));
 
     //Recibimos tamaño del buffer:
-    recibir_bytes(socket_conexion, &(paquete.buffer->size), sizeof(uint32_t));
+    recibir_bytes(socket_conexion, &(paquete.buffer->size), sizeof(t_tamanio));
 
     //Recibimos el contenido del buffer (stream):
     paquete.buffer->stream = malloc(paquete.buffer->size);
