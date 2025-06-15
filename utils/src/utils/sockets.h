@@ -63,7 +63,8 @@ void enviar_bytes(t_socket socket_conexion, const void *bytes, t_tamanio cantida
 /*
  * Recibir un string por el socket. El emisor nos la trajo llamando a enviar_string().
  *
- * Retorna el string recibido, éste debe ser liberado con free().
+ * Si se tiene éxito, retorna el string recibido, que debe ser liberado con free().
+ * Si la conexión fue cerrada, retorna NULL.
  */
 char *recibir_string(t_socket socket_conexion);
 
@@ -71,8 +72,13 @@ char *recibir_string(t_socket socket_conexion);
  * Función wrapper para recv().
  *
  * Se debe conocer de antemano la cantidad de bytes que recibiremos.
+ *
+ * Retorna la cantidad de bytes que se recibieron finalmente (casi siempre es
+ * igual a cantidad_bytes).
+ *
+ * Si retorna 0, entonces puede que la conexión se haya cerrado.
  */
-void recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes);
+ssize_t recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes);
 
 void saludo_como_servidor(t_socket fd_conexion, char *respuesta);
 void saludo_como_cliente(t_socket fd_conexion, char *mensaje_inicial);

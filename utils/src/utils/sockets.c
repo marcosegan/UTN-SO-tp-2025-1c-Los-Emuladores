@@ -156,6 +156,7 @@ void enviar_bytes(t_socket socket_conexion, const void *bytes, t_tamanio cantida
     ssize_t bytes_enviados = send(socket_conexion, bytes, cantidad_bytes, 0);
     if (bytes_enviados == -1) {
         log_error(logger, "Error al enviar datos: %s", strerror(errno));
+        abort();
     }
 }
 
@@ -178,23 +179,51 @@ void enviar_string(t_socket socket_conexion, char *mensaje) {
     enviar_bytes_con_tamanio(socket_conexion, mensaje, &longitud);
 }
 
-void recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes) {
+ssize_t recibir_bytes(t_socket socket_conexion, void *bytes, t_tamanio cantidad_bytes) {
     ssize_t bytes_recibidos = recv(socket_conexion, bytes, cantidad_bytes, 0);
     if (bytes_recibidos == -1) {
         log_error(logger, "Error al recibir datos: %s", strerror(errno));
+        abort();
     }
+    else if (bytes_recibidos != 0 && bytes_recibidos != cantidad_bytes) {
+        log_warning(logger,
+            "recibir_bytes pidió %u bytes pero recibió solo %li",
+            cantidad_bytes, bytes_recibidos
+        );
+    }
+    return bytes_recibidos;
 }
 
 char *recibir_string(t_socket socket_conexion) {
 
     t_tamanio cantidad_bytes;
-    recibir_bytes(socket_conexion, &cantidad_bytes, sizeof(cantidad_bytes));
+    ssize_t bytes_recibidos;
+
+    /* No sabemos el tamaño del string que recibiremos porque es variable,
+     * entonces el tamaño (cantidad_bytes) es lo primero que le pediremos al
+     * emisor.
+     */
+    bytes_recibidos = recibir_bytes(socket_conexion, &cantidad_bytes, sizeof(cantidad_bytes));
+
+    if (bytes_recibidos == 0)
+        // Se presume que la conexión fue cerrada
+        return NULL;
 
     // Dejo un caracter extra para el '\0'
     char *string = malloc_o_abort(cantidad_bytes+1);
 
-    recibir_bytes(socket_conexion, string, cantidad_bytes);
-    string[cantidad_bytes] = '\0';
+    bytes_recibidos = recibir_bytes(socket_conexion, string, cantidad_bytes);
+
+    /*
+     * El string se recorta a la cantidad de bytes que realmente fue recibida
+     * (idealmente coincidiría con cantidad_bytes, pero no se puede garantizar
+     * nada).
+     *
+     * En cualquier caso, se le agrega el caracter '\0' por seguridad, porque
+     * aunque se haya recibido todo, se asume que el emisor no puso el '\0'. De
+     * hecho, enviar_string nunca envía el '\0'.
+     */
+    string[bytes_recibidos] = '\0';
 
     return string;
 }
@@ -202,6 +231,10 @@ char *recibir_string(t_socket socket_conexion) {
 void saludo_como_servidor(t_socket fd_conexion, char *respuesta) {
 
     char *mensaje = recibir_string(fd_conexion);
+    if(mensaje == NULL) {
+        puts("Conexión cerrada");
+        abort();
+    }
     puts(mensaje);
     free(mensaje);
     enviar_string(fd_conexion, respuesta);
