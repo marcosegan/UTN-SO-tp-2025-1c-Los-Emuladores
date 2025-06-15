@@ -1,5 +1,7 @@
 #include "base.h"
 
+t_log *logger;
+
 void logger_perror(const char *s)
 {
     log_error(logger, "%s: %s", s, strerror(errno));
