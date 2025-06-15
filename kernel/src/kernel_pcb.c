@@ -2,7 +2,7 @@
 
 #include <utils/hello.h>
 
-PCB* crear_pcb_kernel(int pid) {
+PCB* crear_pcb(unsigned pid) {
     PCB* nuevo_pcb = malloc(sizeof(PCB)); // Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
 
     if (nuevo_pcb == NULL) {
@@ -10,8 +10,8 @@ PCB* crear_pcb_kernel(int pid) {
         abort();
     }
 
-    nuevo_pcb->pid = pid; //Asignamos al PCB del nuevo proceso un pid
-    nuevo_pcb->program_counter = 0; //Inicializás el contador del PCB en 0
+    nuevo_pcb->proceso.pid = pid; //Asignamos al PCB del nuevo proceso un pid
+    nuevo_pcb->proceso.pc = 0; //Inicializás el contador del PCB en 0
 
     // Inicializamos métricas en 0:
     memset(&nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));
@@ -25,13 +25,13 @@ PCB* crear_pcb_kernel(int pid) {
     nuevo_pcb->timestamp_entrada_estado = temporal_gettime(nuevo_pcb->temporizador);
 
     nuevo_pcb->estado_actual = ESTADO_NEW;
-    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->pid);
+    log_info(logger, "## (%d) Se crea el proceso - Estado: NEW", nuevo_pcb->proceso.pid);
 
     return nuevo_pcb;
 }
 
 // Liberamos la memoria reservada para el PCB:
-void destruir_pcb_kernel(PCB* pcb) {
+void destruir_pcb(PCB* pcb) {
     if (pcb != NULL) {
         temporal_destroy(pcb->temporizador);
     }
@@ -54,14 +54,14 @@ void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo) {
 
         pcb->timestamp_entrada_estado = timestamp_salida_estado;
 
-        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->pid, nombre_estado(pcb->estado_actual), nombre_estado(nuevo_estado));
+        log_info(logger, "## (%d) Pasa del estado: %s al estado: %s ", pcb->proceso.pid, nombre_estado(pcb->estado_actual), nombre_estado(nuevo_estado));
     }
     pcb->estado_actual = nuevo_estado; //Actualizamos el estado en el que estaba al nuevo estado
 }
 
 
 // Generamos un PID unico para cada PCB que se crea:
-int generar_pid() {
-    static int ultimo_pid = 0;
+unsigned generar_pid() {
+    static unsigned ultimo_pid = 0;
     return ++ultimo_pid;
 }

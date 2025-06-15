@@ -41,7 +41,7 @@ void mover_a_ready() {
              list_add(cola_ready, pcb);
 
         } else {
-            log_info(logger, "No hay suficiente espacio en memoria para mover el proceso (%d)", pcb->pid);
+            log_info(logger, "No hay suficiente espacio en memoria para mover el proceso (%d)", pcb->proceso.pid);
         }
     }
 }

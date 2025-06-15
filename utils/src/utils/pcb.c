@@ -25,7 +25,7 @@ void loggear_metricas_estado(const PCB* pcb) {
     unsigned offset = 0;
 
     // sNprintf para evitar los "buffer overflow"
-    offset += snprintf(buffer + offset, sizeof(buffer)-offset, "## (%d) - Metricas de estado: ", pcb->pid);
+    offset += snprintf(buffer + offset, sizeof(buffer)-offset, "## (%d) - Metricas de estado: ", pcb->proceso.pid);
 
     for (int i = 0; i < CANT_ESTADOS; i++) {
         offset += snprintf(buffer + offset, sizeof(buffer)-offset, "%s (%d) (%ld)",
@@ -43,8 +43,8 @@ void loggear_metricas_estado(const PCB* pcb) {
 t_buffer* serializar_pcb(PCB* pcb) {
     t_buffer* buffer = malloc_o_abort(sizeof(t_buffer)); // Reservamos memoria para el struct t_buffer
 
-    t_tamanio size = sizeof(pcb->pid)
-                   + sizeof(pcb->program_counter)
+    t_tamanio size = sizeof(pcb->proceso.pid)
+                   + sizeof(pcb->proceso.pc)
                    + sizeof(pcb->metricas_estado)
                    + sizeof(pcb->metricas_tiempo)
                    + sizeof(pcb->timestamp_entrada_estado)
@@ -55,8 +55,8 @@ t_buffer* serializar_pcb(PCB* pcb) {
     t_tamanio offset = 0; // Inicializamos el offset para desplazarnos dentro del stream a medida que copiamos los datos
 
     // Se copian los datos en el stream y se avanza con el offset:
-    agregar_bytes_al_stream(stream, &offset, &pcb->pid, sizeof(pcb->pid));
-    agregar_bytes_al_stream(stream, &offset, &pcb->program_counter, sizeof(pcb->program_counter));
+    agregar_bytes_al_stream(stream, &offset, &pcb->proceso.pid, sizeof(pcb->proceso.pid));
+    agregar_bytes_al_stream(stream, &offset, &pcb->proceso.pc, sizeof(pcb->proceso.pc));
     agregar_bytes_al_stream(stream, &offset, &pcb->metricas_estado, sizeof(pcb->metricas_estado));
     agregar_bytes_al_stream(stream, &offset, &pcb->metricas_tiempo, sizeof(pcb->metricas_tiempo));
     agregar_bytes_al_stream(stream, &offset, &pcb->timestamp_entrada_estado, sizeof(pcb->timestamp_entrada_estado));
@@ -71,8 +71,8 @@ PCB* deserializar_pcb(t_buffer* buffer) {
     PCB* pcb = malloc_o_abort(sizeof(PCB));
 
     t_tamanio offset = 0;
-    tomar_bytes_del_stream(buffer->stream, &offset, &pcb->pid, sizeof(pcb->pid));
-    tomar_bytes_del_stream(buffer->stream, &offset, &pcb->program_counter, sizeof(pcb->program_counter));
+    tomar_bytes_del_stream(buffer->stream, &offset, &pcb->proceso.pid, sizeof(pcb->proceso.pid));
+    tomar_bytes_del_stream(buffer->stream, &offset, &pcb->proceso.pc, sizeof(pcb->proceso.pc));
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->metricas_estado, sizeof(pcb->metricas_estado));
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->metricas_tiempo, sizeof(pcb->metricas_tiempo));
     tomar_bytes_del_stream(buffer->stream, &offset, &pcb->timestamp_entrada_estado, sizeof(pcb->timestamp_entrada_estado));

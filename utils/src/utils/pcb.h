@@ -26,9 +26,15 @@ typedef enum {
     CANT_ESTADOS
 } EstadoProceso;
 
-typedef struct {
+struct pid_y_pc {
     unsigned pid;
-    unsigned program_counter;
+    unsigned pc;
+};
+typedef struct {
+    // CPU recibe solamente el PID y el PC, el resto de la PCB no lo usa
+    struct pid_y_pc proceso;
+
+    // Datos "privados" del Kernel
     unsigned metricas_estado[CANT_ESTADOS];  // Cantidad de veces que pasa por cada estado
     int64_t metricas_tiempo[CANT_ESTADOS]; // Tiempo total que se queda en cada estado (en milisegundos)
     int64_t timestamp_entrada_estado; // Momento en el que el proceso entro en el estado actual (Su usa para mediciones de tiempo)

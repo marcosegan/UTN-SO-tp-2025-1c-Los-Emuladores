@@ -72,7 +72,7 @@ PCB* recibir_pcb(t_socket socket_conexion) {
 //Comunicacion Kernel-CPU:
 
 void enviar_pcb_a_cpu(t_socket socket_dispatch, PCB* pcb) {
-    log_info(logger, "Enviando PCB (%d) a CPU para ejecucion", pcb->pid);
+    log_info(logger, "Enviando PCB (%d) a CPU para ejecucion", pcb->proceso.pid);
     enviar_pcb(socket_dispatch, pcb);
 }
 
@@ -116,19 +116,19 @@ void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* p
     switch (respuesta->motivo) {
         case MOTIVO_FIN:
             cambiar_estado(pcb, ESTADO_EXIT, tiempo_placeholder);
-            log_info(logger, "Proceso %d finalizó correctamente.", pcb->pid);
+            log_info(logger, "Proceso %d finalizó correctamente.", pcb->proceso.pid);
             destruir_pcb(pcb);
             break;
 
         case MOTIVO_DESALOJO:
             cambiar_estado(pcb, ESTADO_READY, tiempo_placeholder);
             encolar_ready(pcb);  // función que encola el PCB en la cola READY
-            log_info(logger, "Proceso %d fue desalojado y vuelve a READY.", pcb->pid);
+            log_info(logger, "Proceso %d fue desalojado y vuelve a READY.", pcb->proceso.pid);
             break;
 
         case MOTIVO_ERROR:
             cambiar_estado(pcb, ESTADO_EXIT, tiempo_placeholder);
-            log_error(logger, "Proceso %d termino con error.", pcb->pid);
+            log_error(logger, "Proceso %d termino con error.", pcb->proceso.pid);
             destruir_pcb(pcb);
             break;
 
@@ -204,4 +204,29 @@ bool consultar_espacio_en_memoria(void) {
 
     // Devolver true si hay espacio, false si no
     return respuesta == 1;
+}
+
+
+void recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso) {
+
+    uint8_t stream[sizeof(proceso->pid) + sizeof(proceso->pc)];
+
+    recibir_bytes(socket, stream, sizeof(stream));
+
+    // Deserializar
+    t_tamanio offset = 0;
+    tomar_bytes_del_stream(stream, &offset, &proceso->pid, sizeof(proceso->pid));
+    tomar_bytes_del_stream(stream, &offset, &proceso->pc, sizeof(proceso->pc));
+}
+
+void enviar_pid_y_pc(t_socket socket, const struct pid_y_pc *proceso)
+{
+    uint8_t stream[sizeof(proceso->pid) + sizeof(proceso->pc)];
+
+    // Serializar
+    t_tamanio offset = 0;
+    agregar_bytes_al_stream(stream, &offset, &proceso->pid, sizeof(proceso->pid));
+    agregar_bytes_al_stream(stream, &offset, &proceso->pc, sizeof(proceso->pc));
+
+    enviar_bytes(socket, stream, sizeof(stream));
 }
