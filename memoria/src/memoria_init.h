@@ -1,5 +1,5 @@
-#ifndef MEMORIA_H_
-#define MEMORIA_H_
+#ifndef MEMORIA_INIT_H_
+#define MEMORIA_INIT_H_
 
 #include <utils/hello.h>
 

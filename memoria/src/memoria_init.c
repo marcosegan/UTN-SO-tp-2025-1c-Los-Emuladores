@@ -1,4 +1,4 @@
-#include "memoria.h"
+#include "memoria_init.h"
 
 // Funcion para obtener todos los datos del config
 static void memoria_leer_config(t_memoria_config *mem_config) {
@@ -91,18 +91,18 @@ void memoria_iniciar_servidor(const char* puerto_escucha) {
     t_socket socket_kernel = aceptar_cliente(socket_servidor);
     saludo_como_servidor(socket_kernel, "Copiado Kernel, soy la Memoria");
 
-    while (1) {
+    while (true) {
         uint32_t opcode;
-        ssize_t recibido = recv(socket_kernel, &opcode, sizeof(opcode), 0);
 
-        if (recibido <= 0) {
-            log_info(logger, "Kernel desconectado o error en recv\n");
+        ssize_t recibido = recibir_bytes(socket_kernel, &opcode, sizeof(opcode));
+        if (recibido == 0) {
+            log_info(logger, "Kernel desconectado");
             break;
         }
 
         if (opcode == OPCODE_HAY_ESPACIO) {
             uint8_t respuesta = 1;  // siempre hay espacio (mock) por ahora
-            send(socket_kernel, &respuesta, sizeof(respuesta), 0);
+            enviar_bytes(socket_kernel, &respuesta, sizeof(respuesta));
             log_info(logger,"Respondí al Kernel con: %d\n", respuesta);
         } else {
             log_info(logger,"Opcode desconocido recibido: %d\n", opcode);

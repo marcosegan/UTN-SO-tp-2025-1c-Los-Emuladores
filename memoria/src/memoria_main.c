@@ -1,6 +1,7 @@
 #include <utils/hello.h>
-#include <utils/memoria.h>
 #include <utils/hilos.h>
+
+#include "memoria_init.h"
 
 void atender_kernel(HiloDeRespuesta *hilo) {
     char *orden = recibir_string(hilo->cliente);
