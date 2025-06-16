@@ -57,19 +57,14 @@ finalizar:
 
 int main(int argc, char* argv[]) {
 
-    t_memoria_config* config = memoria_leer_config();
-    EstadoMemoria estado_memoria;
-
-    memoria_iniciar_logger(config->log_level);
-    log_info(logger, "Iniciando módulo Memoria en puerto %d", config->puerto_escucha);
-
-    memoria_inicializar(&estado_memoria, config);
+    EstadoMemoria mem;
+    memoria_inicializar(&mem);
 
     //NUEVO Comunicarse con KERNEL para verificar si hay espacio
     // CONVERTIR EL PUERTO ENTERO A STRING PARA memoria_iniciar_servidor
     char puerto_escucha_str[16]; // Se necesitan por lo menos 10 dígitos más el signo para
                                  // un int de 32 bits.
-    snprintf(puerto_escucha_str, sizeof(puerto_escucha_str), "%d", config->puerto_escucha);
+    snprintf(puerto_escucha_str, sizeof(puerto_escucha_str), "%d", mem.config.puerto_escucha);
 
 
     // Este servidor atiende las peticiones del Kernel y del CPU.
@@ -85,8 +80,6 @@ int main(int argc, char* argv[]) {
     int error;
     error = pthread_join(server.hilo_principal, NULL);
 
-    memoria_liberar_config(config);
-    log_destroy(logger);
-    memoria_destruir(&estado_memoria);
+    memoria_destruir(&mem);
     return 0;
 }

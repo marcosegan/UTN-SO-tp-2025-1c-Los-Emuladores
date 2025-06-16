@@ -16,6 +16,15 @@ void *malloc_o_abort(size_t size){
     return ptr;
 }
 
+void *calloc_o_abort(size_t nmemb, size_t size) {
+    void *ptr = calloc(nmemb, size);
+    if (!ptr) {
+        log_error(logger, "calloc(nmemb=%lu, size=%lu): %s", nmemb, size, strerror(errno));
+        abort();
+    }
+    return ptr;
+}
+
 void *realloc_o_abort(void *ptr, size_t size){
     void *nuevo = realloc(ptr, size);
     if (!nuevo) {

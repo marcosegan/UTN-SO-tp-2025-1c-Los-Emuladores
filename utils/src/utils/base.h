@@ -50,6 +50,11 @@ void logger_perror(const char *s);
 void *malloc_o_abort(size_t size);
 
 /*
+ * Función wrapper de calloc que aborta la ejecución y loguea error si esta falla.
+ */
+void *calloc_o_abort(size_t nmemb, size_t size);
+
+/*
  * Función wrapper de realloc que aborta la ejecución y loguea error si esta falla.
  */
 void *realloc_o_abort(void *ptr, size_t size);
