@@ -58,11 +58,12 @@ finalizar:
 int main(int argc, char* argv[]) {
 
     t_memoria_config* config = memoria_leer_config();
+    EstadoMemoria estado_memoria;
 
     memoria_iniciar_logger(config->log_level);
     log_info(logger, "Iniciando módulo Memoria en puerto %d", config->puerto_escucha);
 
-    memoria_inicializar(config);
+    memoria_inicializar(&estado_memoria, config);
 
     //NUEVO Comunicarse con KERNEL para verificar si hay espacio
     // CONVERTIR EL PUERTO ENTERO A STRING PARA memoria_iniciar_servidor
@@ -86,6 +87,6 @@ int main(int argc, char* argv[]) {
 
     memoria_liberar_config(config);
     log_destroy(logger);
-    memoria_destruir();
+    memoria_destruir(&estado_memoria);
     return 0;
 }

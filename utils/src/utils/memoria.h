@@ -17,6 +17,13 @@ typedef struct {
     char* dump_path;
 } t_memoria_config;
 
+typedef struct {
+    char* memoria_real;
+    bool* marcos_ocupados;
+    int cantidad_marcos;
+    t_memoria_config* config_global;
+} EstadoMemoria;
+
 //obtengo config de memoria.cfg para leer datos leo
 t_memoria_config* memoria_leer_config(void);
 
@@ -29,8 +36,8 @@ void memoria_iniciar_logger(char* log_level);
 t_log* memoria_logger_get(void);
 
 // MEMORIA Y MARCOS
-void memoria_inicializar(t_memoria_config* config);
-void memoria_destruir(void);
+void memoria_inicializar(EstadoMemoria *estado, t_memoria_config* config);
+void memoria_destruir(EstadoMemoria *estado);
 
 //NUEVO de kernel responder si hay espacio
 void memoria_iniciar_servidor(const char* puerto_escucha);

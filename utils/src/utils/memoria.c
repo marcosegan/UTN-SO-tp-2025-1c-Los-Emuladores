@@ -1,10 +1,5 @@
 #include "memoria.h"
 
-static char* memoria_real = NULL;
-static bool* marcos_ocupados = NULL;
-static int cantidad_marcos = 0;
-static t_memoria_config* config_global = NULL;
-
 // Funcion para obtener todos los datos del config
 t_memoria_config* memoria_leer_config(void) {
     t_config* config = iniciar_config("memoria.cfg");
@@ -52,50 +47,53 @@ t_log* memoria_logger_get(void) {
 }
 
 //estructura de memoria mock (para ckeckpoit 2 sin tablas)
-void memoria_inicializar(t_memoria_config* config) {
+void memoria_inicializar(EstadoMemoria *estado, t_memoria_config* config) {
+
+    estado->memoria_real = NULL;
+    estado->marcos_ocupados = NULL;
+    estado->cantidad_marcos = 0;
+    estado->config_global = NULL;
+
     if(config == NULL) {
         log_error(logger, "ERROR: Config nula en memoria_inicializar\n");
         exit(EXIT_FAILURE);
     }
 
-    config_global = config;
+    estado->config_global = config;
 
     //obtengo del config los datos para determinar la cantidad de marcos
-    cantidad_marcos = config->tam_memoria / config->tam_pagina;
+    estado->cantidad_marcos = config->tam_memoria / config->tam_pagina;
 
     //asigno espacio para la memoria con los datos del config
-    memoria_real = malloc(config->tam_memoria);
-    if(memoria_real == NULL) {
+    estado->memoria_real = malloc(config->tam_memoria);
+    if(estado->memoria_real == NULL) {
         log_error(logger, "malloc memoria_real");
         exit(EXIT_FAILURE);
     }
-    memset(memoria_real, 0, config->tam_memoria);
+    memset(estado->memoria_real, 0, config->tam_memoria);
 
     //hago un bool por cada marco para determinar si se encuentran ocupados o no
-    marcos_ocupados = malloc(sizeof(bool) * cantidad_marcos);
-    if(marcos_ocupados == NULL) {
+    estado->marcos_ocupados = malloc(sizeof(bool) * estado->cantidad_marcos);
+    if(estado->marcos_ocupados == NULL) {
         log_error(logger, "malloc marcos_ocupados");
-        free(memoria_real);
+        free(estado->memoria_real);
         exit(EXIT_FAILURE);
     }
     //para el mock los marco a todos como libres, luego hay que cambiarlo para el ultimo ckeckpoint
-    for(int i = 0; i < cantidad_marcos; i++) {
-        marcos_ocupados[i] = false;
+    for(int i = 0; i < estado->cantidad_marcos; i++) {
+        estado->marcos_ocupados[i] = false;
     }
 }
 
 //libero memoria
-void memoria_destruir(void) {
-    if(memoria_real != NULL) {
-        free(memoria_real);
-        memoria_real = NULL;
-    }
-    if(marcos_ocupados != NULL) {
-        free(marcos_ocupados);
-        marcos_ocupados = NULL;
-    }
-    config_global = NULL;
-    cantidad_marcos = 0;
+void memoria_destruir(EstadoMemoria *estado) {
+    free(estado->memoria_real);
+    free(estado->marcos_ocupados);
+
+    estado->memoria_real = NULL;
+    estado->marcos_ocupados = NULL;
+    estado->config_global = NULL;
+    estado->cantidad_marcos = 0;
 }
 
 //NUEVO para kernel y manejo de consulta si hay espacio
