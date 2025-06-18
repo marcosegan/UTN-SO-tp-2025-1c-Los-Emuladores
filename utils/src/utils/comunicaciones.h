@@ -7,8 +7,6 @@
 
 #include <utils/serializacion.h>
 
-extern t_config* config;
-
 //Enum que representa los distintos tipos de mensajes o estructuras que se pueden enviar.
 //Cada código identifica un tipo de dato o solicitud distinta en el protocolo de comunicación.
 typedef enum {

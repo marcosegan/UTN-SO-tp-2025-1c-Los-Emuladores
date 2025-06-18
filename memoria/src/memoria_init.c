@@ -42,10 +42,6 @@ void memoria_inicializar(EstadoMemoria *mem) {
     mem->cantidad_marcos = 0;
 
     memoria_leer_config(&mem->config);
-    if (config == NULL) {
-        fprintf(stderr, "ERROR: Config nula en memoria_inicializar\n");
-        exit(EXIT_FAILURE);
-    }
 
     assert(logger == NULL);
     iniciar_logger("memoria.log", "MEMORIA", mem->config.log_level);
