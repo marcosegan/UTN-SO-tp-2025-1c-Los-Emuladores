@@ -50,7 +50,7 @@ void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const
 /*
  * Envía una string por el socket indicado. El receptor la podrá obtener llamando a recibir_string()
  */
-void enviar_string(t_socket socket_conexion, char *mensaje);
+void enviar_string(t_socket socket_conexion, const char *mensaje);
 
 /*
  * Función wrapper para send().

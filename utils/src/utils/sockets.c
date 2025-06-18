@@ -174,8 +174,8 @@ void enviar_bytes_con_tamanio(t_socket socket_conexion, const void *bytes, const
     free(datos_serializados);
 }
 
-void enviar_string(t_socket socket_conexion, char *mensaje) {
-    const t_tamanio longitud = string_length(mensaje);
+void enviar_string(t_socket socket_conexion, const char *mensaje) {
+    const t_tamanio longitud = strlen(mensaje);
     enviar_bytes_con_tamanio(socket_conexion, mensaje, &longitud);
 }
 
