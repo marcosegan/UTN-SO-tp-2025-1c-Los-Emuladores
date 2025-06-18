@@ -212,7 +212,13 @@ char *recibir_string(t_socket socket_conexion) {
     // Dejo un caracter extra para el '\0'
     char *string = malloc_o_abort(cantidad_bytes+1);
 
-    bytes_recibidos = recibir_bytes(socket_conexion, string, cantidad_bytes);
+    // Si se recibe un string vacío (su longitud es 0, equivale al string "", y no es lo mismo que NULL)
+    if (cantidad_bytes == 0)
+        // Evitar la llamada a recibir_bytes para que el programa no se cuelgue en recv()
+        bytes_recibidos = 0;
+    else
+        // Si no, recibir los caracteres del string normalmente
+        bytes_recibidos = recibir_bytes(socket_conexion, string, cantidad_bytes);
 
     /*
      * El string se recorta a la cantidad de bytes que realmente fue recibida
