@@ -47,7 +47,7 @@ respuesta_cpu* recibir_respuesta_de_cpu(t_socket socket_dispatch);
 // Esto lo hace el Kernel o el CPU?
 //void devolucion_proceso(t_socket socket_kernel, respuesta_cpu* respuesta, PCB* pcb);
 
-void recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso);
+ssize_t recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso);
 void enviar_pid_y_pc(t_socket socket, const struct pid_y_pc *proceso);
 
 #endif

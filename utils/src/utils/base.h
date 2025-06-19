@@ -22,6 +22,9 @@
 #include <commons/string.h>
 #include <commons/txt.h>
 
+// Expresión que calcula en tiempo de compilación la cantidad de elementos de un array creado en el stack
+#define TAMANIO_ARRAY(x) ( sizeof(x) / sizeof(*(x)) )
+
 // Logger global
 extern t_log *logger;
 

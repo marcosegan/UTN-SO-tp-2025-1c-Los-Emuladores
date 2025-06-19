@@ -207,16 +207,22 @@ bool consultar_espacio_en_memoria(void) {
 }
 
 
-void recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso) {
+ssize_t recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso) {
 
     uint8_t stream[sizeof(proceso->pid) + sizeof(proceso->pc)];
 
-    recibir_bytes(socket, stream, sizeof(stream));
+    ssize_t bytes_recibidos = recibir_bytes(socket, stream, sizeof(stream));
+    if (bytes_recibidos == 0) {
+        // Le defino al stream un estado de error (tal vez sirva para algo?)
+        memset(stream, 0xff, sizeof(stream));
+    }
 
     // Deserializar
     t_tamanio offset = 0;
     tomar_bytes_del_stream(stream, &offset, &proceso->pid, sizeof(proceso->pid));
     tomar_bytes_del_stream(stream, &offset, &proceso->pc, sizeof(proceso->pc));
+
+    return bytes_recibidos;
 }
 
 void enviar_pid_y_pc(t_socket socket, const struct pid_y_pc *proceso)

@@ -1,4 +1,6 @@
 #include <utils/hello.h>
+#include "cpu.h"
+#include "instrucciones.h"
 #include "mmu.h"
 
 unsigned obtener_identificador(int argc, char* argv[]) {
@@ -16,18 +18,51 @@ void enviar_identificador(t_socket destino, unsigned identificador)
     free(orden);
 }
 
+
+char *pedir_instruccion(t_socket socket_memoria, const struct pid_y_pc *proceso) {
+
+    // Enviar el identificador de la petición
+    enviar_string(socket_memoria, "INSTRUCCION");
+
+    // Serializar y enviar el PID y el PC como parámetros de la petición
+    enviar_pid_y_pc(socket_memoria, proceso);
+
+    // Recibir la instrucción como respuesta de la memoria
+    return recibir_string(socket_memoria);
+}
+
+void ejecutar(char *instruccion, const struct instruccion *inst, CPU *restrict cpu) {
+
+    char *ptr = instruccion;
+    ptr += string_length(inst->mnemonico);
+
+    char **operandos = string_split(ptr, " ");
+    const int cant = string_array_size(operandos)-1;
+    if (cant != inst->operandos_esperados) {
+        log_warning(logger, "Ignorando instrucción inválida: %s", instruccion);
+        string_array_destroy(operandos);
+        return;
+    }
+    (*inst->funcion)(cpu, operandos);
+    cpu->ejecucion.pc++;
+    string_array_destroy(operandos);
+}
+
+
 int main(int argc, char* argv[]) {
 
-    unsigned identificador = obtener_identificador(argc, argv);
+    CPU cpu = {};
+
+    cpu.identificador = obtener_identificador(argc, argv);
 
     t_config *config = iniciar_config("cpu.cfg");
 
-    char *nombre_cpu = string_from_format("CPU %i", identificador);
+    char *nombre_cpu = string_from_format("CPU %i", cpu.identificador);
 
     { // Iniciar el logger con un nombre que contenga al identificador.
 
         crear_directorio("log");
-        char *log_filename = string_from_format("log/cpu%u.log", identificador);
+        char *log_filename = string_from_format("log/cpu%u.log", cpu.identificador);
         char *log_level = config_get_string_value(config, "LOG_LEVEL");
         iniciar_logger(log_filename, nombre_cpu, log_level);
 
@@ -35,32 +70,75 @@ int main(int argc, char* argv[]) {
     }
     log_debug(logger, "Módulo %s iniciado", nombre_cpu);
 
-    t_socket socket_cliente_kernel;
     { // Conexión a Kernel
         char* ip_kernel = config_get_string_value(config, "IP_KERNEL");
         char* puerto_kernel = config_get_string_value(config, "PUERTO_KERNEL_DISPATCH");
-        socket_cliente_kernel = crear_socket_cliente(ip_kernel, puerto_kernel);
+        cpu.socket_kernel = crear_socket_cliente(ip_kernel, puerto_kernel);
     }
-    enviar_identificador(socket_cliente_kernel, identificador);
+    enviar_identificador(cpu.socket_kernel, cpu.identificador);
 
-    t_socket socket_cliente_memoria;
     { // Conexión a Memoria
         char* ip_memoria = config_get_string_value(config, "IP_MEMORIA");
         char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA");
-        socket_cliente_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
+        cpu.socket_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
     }
 
     {
-        char *handshake = string_from_format("HOLA SOY CPU %i", identificador);
-        enviar_string(socket_cliente_memoria, handshake);
+        char *handshake = string_from_format("HOLA SOY CPU %i", cpu.identificador);
+        enviar_string(cpu.socket_memoria, handshake);
         free(handshake);
+    }
+    // Conexiones establecidas
+
+    struct pid_y_pc proceso;
+    ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &proceso);
+    if (!recibidos) {
+        log_error(logger, "Conexión con kernel cerrada");
+    }
+    log_debug(logger, "PID: %u, PC: %x", proceso.pid, proceso.pc);
+
+    // Ciclo de instrucción
+    while (true) {
+
+        // Fetch
+        char *instruccion = pedir_instruccion(cpu.socket_memoria, &proceso);
+        if (instruccion == NULL) {
+            log_error(logger, "Conexión con memoria cerrada");
+            break;
+        }
+        log_trace(logger, "instrucción recibida: %s", instruccion);
+
+        // Decode / Execute
+
+        // Decode: búsqueda secuencial sobre un índice de instrucciones
+        unsigned i;
+        for(i = 0; i < cantidad_instrucciones; i++) {
+
+            const struct instruccion inst = instrucciones_aceptadas[i];
+
+            if (string_starts_with(instruccion, inst.mnemonico)) {
+                // Execute: invocar un puntero a función
+                ejecutar(instruccion, &inst, &cpu);
+                break;
+            }
+        }
+        if (i == cantidad_instrucciones) {
+            log_error(logger, "Instrucción inválida: %s", instruccion);
+            break;
+        }
+        free(instruccion);
+
+        // Check interrupt
+
+        // (?)
     }
 
     // Cerrar conexiones
-    close(socket_cliente_kernel);
-    close(socket_cliente_memoria);
+    close(cpu.socket_kernel);
+    close(cpu.socket_memoria);
 
     log_debug(logger, "Módulo %s finalizado", nombre_cpu);
+    free(nombre_cpu);
     log_destroy(logger);
     config_destroy(config);
     return 0;
