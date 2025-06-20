@@ -41,6 +41,7 @@ typedef struct {
     t_temporal *temporizador; // No sé dónde poner esto ni si haría falta serializarlo pero estoy
                               // seguro que en algún lado tiene que ir
     EstadoProceso estado_actual;
+    unsigned tamanio_proceso; //Para los algoritmos de planificacion
 } PCB;
 
 // Asocia una string a cada estado para darle un nombre. Tiene un assert para pescar bugs

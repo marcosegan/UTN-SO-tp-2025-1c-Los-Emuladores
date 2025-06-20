@@ -7,13 +7,13 @@
 #include <utils/pcb.h>
 
 // Se crea un PCB
-PCB* crear_pcb(unsigned pid);
+PCB* crear_pcb(unsigned pid, unsigned tamanio_proceso);
 
 // Libera la memoria reservada para un PCB
 void destruir_pcb(PCB* pcb);
 
 // Actualiza el estado del proceso
-void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado, long tiempo);
+void cambiar_estado(PCB* pcb, EstadoProceso nuevo_estado);
 
 // Genera un PID unico para cada PCB nuevo
 unsigned generar_pid();
