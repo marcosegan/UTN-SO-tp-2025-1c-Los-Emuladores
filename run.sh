@@ -22,6 +22,23 @@ RUN_IO=1
 RUN_KERNEL=1
 RUN_MEMORIA=1
 
+CANTIDAD_CPUS=4
+
+SALIDA_CPU=/dev/stdout
+SALIDA_IO=/dev/stdout
+SALIDA_KERNEL=/dev/stdout
+SALIDA_MEMORIA=/dev/stdout
+
+function error_modulo_desconocido () {
+    modulo="$1"
+
+    printf \
+"ERROR: módulo desconocido: %s\n"\
+"Posibles módulos: cpu,io,kernel,memoria\n" \
+    "$modulo" >&2
+    exit 1
+}
+
 unset BORRAR_LOGS
 
 # Procesar argumentos de consola
@@ -54,11 +71,42 @@ for arg in "$@" ; do
                         RUN_MEMORIA=1
                         ;;
                     *)
-                        printf \
-"ERROR: módulo desconocido: %s\n"\
-"Posibles módulos: cpu,io,kernel,memoria\n" \
-                            "$modulo" >&2
-                        exit 1
+                        error_modulo_desconocido "$modulo"
+                        ;;
+                esac
+            done
+            ;;
+        -cpus=*)
+            arg="${arg/-cpus=/}"
+            CANTIDAD_CPUS=$arg
+            ;;
+        -mostrar=*)
+            SALIDA_CPU=/dev/null
+            SALIDA_IO=/dev/null
+            SALIDA_KERNEL=/dev/null
+            SALIDA_MEMORIA=/dev/null
+
+            arg="${arg/-mostrar=/}"
+
+            IFS=',' arg=( $arg )
+            IFS=$' \t\n'
+
+            for modulo in ${arg[*]} ; do
+                case "$modulo" in
+                    cpu)
+                        SALIDA_CPU=/dev/stdout
+                        ;;
+                    io)
+                        SALIDA_IO=/dev/stdout
+                        ;;
+                    kernel)
+                        SALIDA_KERNEL=/dev/stdout
+                        ;;
+                    memoria)
+                        SALIDA_MEMORIA=/dev/stdout
+                        ;;
+                    *)
+                        error_modulo_desconocido "$modulo"
                         ;;
                 esac
             done
@@ -69,9 +117,12 @@ for arg in "$@" ; do
         *)
             printf \
 "Uso: %s [opciones..]\n"\
-"  OPCIONES:\n"\
-"     -modulos=cpu,kernel,io,memoria\n"\
-"     -borrar-logs: Borrar todos los logs antes de iniciar\n" "$0" \
+"  OPCIONES Y VALORES PREDETERMINADOS:\n"\
+"     -borrar-logs                    Borrar todos los logs antes de iniciar\n"\
+"     -cpus=4                         Cantidad de CPUs a simular\n"\
+"     -modulos=cpu,io,kernel,memoria  Elegir los módulos que se ejecutan (tener en cuenta que todos dependen entre sí)\n"\
+"     -mostrar=cpu,io,kernel,memoria  Filtra los logs que se muestran en consola (no afecta a los archivos .log)\n"\
+            "$0" \
                 >&2
             exit 1
             ;;
@@ -163,19 +214,20 @@ read -p "ENTER: Ejecutar test"
 
 cartelGrande "EJECUTANDO"
 
+function nombre_cpu () {
+    identificador="$1"
+    printf '[CPU %s] ' "$identificador"
+}
+
 # Lanzar el/los proceso(s) del módulo CPU
 if [ -v RUN_CPU ] ; then
 
     pushd cpu >/dev/null
 
-    ejecutarConPrefijo '[CPU 0] ' bin/cpu 0 &
-
-    # Puedo agregar más CPUs :O
-
-    ejecutarConPrefijo '[CPU 1] ' bin/cpu 1 &
-    ejecutarConPrefijo '[CPU 2] ' bin/cpu 2 &
-    ejecutarConPrefijo '[CPU 3] ' bin/cpu 3 &
-    #ejecutarConPrefijo '[CPU 4] ' bin/cpu 4 &
+    for (( id = 0; id < (CANTIDAD_CPUS); id++ ))
+    do
+        ejecutarConPrefijo "$(nombre_cpu $id)" bin/cpu $id >$SALIDA_CPU &
+    done
 
     popd >/dev/null
 
@@ -187,8 +239,8 @@ if [ -v RUN_IO ] ; then
     pushd io >/dev/null
 
     # Va a haber que cambiar esto en algún momento
-    ejecutarConPrefijo '[I/O] ' bin/io 'Impresora' &
-    ejecutarConPrefijo '[I/O] ' bin/io 'Monitor' &
+    ejecutarConPrefijo '[I/O] ' bin/io 'Impresora' >$SALIDA_IO &
+    ejecutarConPrefijo '[I/O] ' bin/io 'Monitor' >$SALIDA_IO &
 
     popd >/dev/null
 
@@ -199,7 +251,7 @@ if [ -v RUN_KERNEL ] ; then
 
     pushd kernel >/dev/null
 
-    ejecutarConPrefijo '[KERNEL] ' bin/kernel 'pseudocodigo_ejemplo.txt' 10 &
+    ejecutarConPrefijo '[KERNEL] ' bin/kernel 'pseudocodigo_ejemplo.txt' 10 >$SALIDA_KERNEL &
 
     popd >/dev/null
 
@@ -210,7 +262,7 @@ if [ -v RUN_MEMORIA ] ; then
 
     pushd memoria >/dev/null
 
-    ejecutarConPrefijo '[MEMORIA] ' bin/memoria &
+    ejecutarConPrefijo '[MEMORIA] ' bin/memoria >$SALIDA_MEMORIA &
 
     popd >/dev/null
 
