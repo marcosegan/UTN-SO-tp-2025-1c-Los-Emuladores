@@ -25,6 +25,18 @@ typedef struct {
      * socket del cliente, entre otras cosas.
      */
     void *(*funcion_handler)(void*);
+
+    /*
+     * De uso opcional.
+     *
+     * Cada hilo que invoca a funcion_handler tiene una copia de este puntero
+     * para guardar todas las variables que los hilos necesiten compartir.
+     *
+     * La idea es que datos_compartidos apunte a un struct que sea utilizado y
+     * gestionado por funcion_handler. El struct puede contener los semáforos y
+     * mutex que hagan falta
+     */
+    void *datos_compartidos;
 } ServidorMultihilo;
 
 typedef struct {
@@ -37,14 +49,22 @@ typedef struct {
      * Socket del cliente cuya conexión fue aceptada por el servidor multihilo.
      */
     t_socket cliente;
+
+    /*
+     * ver datos_compartidos en ServidorMultihilo.
+     */
+    void *datos_compartidos;
 } HiloDeRespuesta;
 
 /*
  * Crea e inicia un hilo de escucha usando la librería pthread, para poder
  * atender múltiples clientes al mismo tiempo en un mismo puerto.
  *
- * hilo->socket e hilo->funcion_handler deben estar definidos antes de la
- * llamada (mirar la declaración de ServidorMultihilo para más detalles).
+ * Cada vez que se recibe una nueva conexión, se crea un nuevo hilo.
+ *
+ * hilo->socket, hilo->funcion_handler y opcionalmente hilo->datos_compartidos
+ * deben estar definidos antes de la llamada (mirar la declaración de
+ * ServidorMultihilo para más detalles).
  *
  * Se debe llamar a pthread_join antes de finalizar el programa, para que los
  * hilos completen su trabajo.

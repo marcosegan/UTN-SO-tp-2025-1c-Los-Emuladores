@@ -1,6 +1,11 @@
 #include "hilos.h"
 #include "base.h"
 
+/*
+ * Los hilos que se crean acá nunca se liberan :(
+ *
+ * hilo_debe_funcionar queda siempre en true :(
+ */
 static void *hilo_atender_conexiones(void *argumento) {
 
     const ServidorMultihilo *servidor = argumento;
@@ -26,6 +31,7 @@ static void *hilo_atender_conexiones(void *argumento) {
         hilos[cantidad_hilos] = malloc_o_abort(sizeof(HiloDeRespuesta));
         *hilos[cantidad_hilos] = (HiloDeRespuesta){};
         hilos[cantidad_hilos]->cliente = aceptar_cliente(servidor->socket);
+        hilos[cantidad_hilos]->datos_compartidos = servidor->datos_compartidos;
 
         pthread_create(
             &hilos[cantidad_hilos]->descriptor, NULL, servidor->funcion_handler,
