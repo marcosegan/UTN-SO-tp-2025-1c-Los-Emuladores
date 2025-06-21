@@ -71,11 +71,31 @@ void instruccion_write(CPU *restrict cpu, char *operandos[]) {
     usleep(DELAY_INSTRUCCIONES);
 
     const t_direccion dir_logica = atoll(operandos[0]);
-    t_direccion dir_fisica = direccion_logica_a_fisica(cpu, dir_logica);
+    const uint32_t tamanio_pagina = cpu->paginacion.tamanio_pagina;
 
-    // Acceso a espacio de usuario
-    enviar_string(cpu->socket_memoria, "ESCRIBIR");
-    enviar_bytes(cpu->socket_memoria, &dir_fisica, sizeof(dir_fisica));
+    const t_direccion nro_pagina =
+        calcular_nro_pagina(dir_logica, tamanio_pagina);
+    const t_direccion desplazamiento =
+        calcular_desplazamiento(dir_logica, tamanio_pagina);
+
+    size_t indice_entrada = buscar_entrada_en_cache(&cpu->cache, nro_pagina);
+    if (indice_entrada != ENTRADA_CACHE_NO_ENCONTRADA) {
+        uint8_t *pagina =
+            pagina_de_la_entrada(&cpu->cache, indice_entrada, tamanio_pagina);
+
+        pagina += desplazamiento;
+
+        // Algo se le escribirá a la página xD
+        (void)pagina[0];
+    }
+    else {
+        t_direccion dir_fisica = direccion_logica_a_fisica(cpu, dir_logica);
+
+        // Acceso a espacio de usuario
+        enviar_string(cpu->socket_memoria, "ESCRIBIR");
+        enviar_bytes(cpu->socket_memoria, &dir_fisica, sizeof(dir_fisica));
+    }
+
     return;
 }
 

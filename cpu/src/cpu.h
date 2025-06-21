@@ -10,12 +10,14 @@
 #include <utils/sockets.h>
 
 #include "tlb.h"
+#include "cache.h"
 
 typedef struct {
     unsigned identificador;
     struct pid_y_pc ejecucion;
     t_socket socket_kernel, socket_memoria;
     OpcionesDePaginacion paginacion;
+    CacheDePaginas cache;
     TLB tlb;
 } CPU;
 

@@ -25,8 +25,8 @@ t_direccion direccion_logica_a_fisica(const CPU *cpu, t_direccion dir) {
 
     // No es necesario usar floor porque la división entera positiva siempre
     // trunca el resultado.
-    const t_direccion nro_pagina = dir / tamanio_pagina;
-    const t_direccion desplazamiento = dir % tamanio_pagina;
+    const t_direccion nro_pagina = calcular_nro_pagina(dir, tamanio_pagina);
+    const t_direccion desplazamiento = calcular_desplazamiento(dir, tamanio_pagina);
 
     t_direccion nro_marco = buscar_en_tlb(nro_pagina, &cpu->tlb);
     if (nro_marco != MARCO_NO_ENCONTRADO)

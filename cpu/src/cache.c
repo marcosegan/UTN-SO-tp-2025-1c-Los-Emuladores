@@ -31,7 +31,7 @@ void destruir_cache(CacheDePaginas *cache) {
     cache->paginas = NULL;
 }
 
-size_t buscar_pagina_en_cache(const CacheDePaginas *cache, t_direccion pagina) {
+size_t buscar_entrada_en_cache(const CacheDePaginas *cache, t_direccion pagina) {
 
     // Búsqueda secuencial por las entradas
     for (size_t i = 0; i < cache->n_entradas; i++) {
@@ -42,7 +42,7 @@ size_t buscar_pagina_en_cache(const CacheDePaginas *cache, t_direccion pagina) {
     return ENTRADA_CACHE_NO_ENCONTRADA;
 }
 
-void *obtener_pagina(const CacheDePaginas *cache, size_t indice_entrada, uint32_t tamanio_pagina) {
+void *pagina_de_la_entrada(const CacheDePaginas *cache, size_t indice_entrada, uint32_t tamanio_pagina) {
     size_t posicion_en_bytes =
         tamanio_pagina*cache->entradas[indice_entrada].indice_a_contenido;
 

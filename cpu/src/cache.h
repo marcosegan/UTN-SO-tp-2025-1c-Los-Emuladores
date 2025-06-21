@@ -30,12 +30,12 @@ typedef enum {
 void crear_cache(CacheDePaginas *cache, size_t n_entradas, uint32_t tamanio_pagina);
 void destruir_cache(CacheDePaginas *cache);
 
-size_t buscar_pagina_en_cache(const CacheDePaginas *cache, t_direccion pagina);
+size_t buscar_entrada_en_cache(const CacheDePaginas *cache, t_direccion pagina);
 
 /*
  * Retorna el marco de página buscado, el indice_entrada debe ser válido, y no
  * está definido qué pasa si no es válido.
  */
-void *obtener_pagina(const CacheDePaginas *cache, size_t indice_entrada, uint32_t tamanio_pagina);
+void *pagina_de_la_entrada(const CacheDePaginas *cache, size_t indice_entrada, uint32_t tamanio_pagina);
 
 #endif
