@@ -13,8 +13,17 @@ typedef struct {
     t_direccion marco;
 } EntradaTLB;
 
+typedef enum {
+    // Ni de casualidad quiero que el valor indefinido no sea 0
+    TLB_INDEFINIDO = 0,
+    TLB_FIFO,
+    TLB_LRU
+} AlgoritmoDeReemplazo;
+
 typedef struct {
-    EntradaTLB entradas[];
+    unsigned n_entradas;
+    AlgoritmoDeReemplazo algoritmo;
+    EntradaTLB *entradas;
 } TLB;
 
 t_direccion buscar_en_tlb(t_direccion n_pagina, const TLB *tlb);

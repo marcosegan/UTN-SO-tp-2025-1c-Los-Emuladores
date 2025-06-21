@@ -52,10 +52,36 @@ void ejecutar(char *instruccion, const struct instruccion *inst, CPU *restrict c
 int main(int argc, char* argv[]) {
 
     CPU cpu = {};
+    static char *archivo_cfg = "cpu.cfg";
+    t_config *config = iniciar_config(archivo_cfg);
 
     cpu.identificador = obtener_identificador(argc, argv);
 
-    t_config *config = iniciar_config("cpu.cfg");
+    {
+        const char *n_entradas = config_get_string_value(config, "ENTRADAS_TLB");
+        cpu.tlb.n_entradas = atol(n_entradas);
+    }
+    { // Por qué tan tryhard
+        const char *algoritmo_reemplazo = config_get_string_value(config, "REEMPLAZO_TLB");
+        static const char *str_algoritmos_aceptados[] = { "FIFO", "LRU" };
+        static const AlgoritmoDeReemplazo enum_algoritmos_aceptados[] = { TLB_FIFO, TLB_LRU };
+
+        bool encontrado = false;
+        for (unsigned i = 0; i < TAMANIO_ARRAY(str_algoritmos_aceptados); i++) {
+            if (!strcmp(algoritmo_reemplazo, str_algoritmos_aceptados[i])) {
+                cpu.tlb.algoritmo = enum_algoritmos_aceptados[i];
+                encontrado = true;
+                break;
+            }
+        }
+        if (!encontrado) {
+            log_error(logger,
+                    "%s: Valor desconocido: REEMPLAZO_TLB=%s",
+                    archivo_cfg, algoritmo_reemplazo
+                    );
+            exit(EXIT_FAILURE);
+        }
+    }
 
     char *nombre_cpu = string_from_format("CPU %i", cpu.identificador);
 
