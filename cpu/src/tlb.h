@@ -2,11 +2,10 @@
 #define CPU_TLB_H_
 
 #include <utils/base.h>
+#include <utils/comunicaciones.h>
 
 #define MARCO_NO_ENCONTRADO ((t_direccion)-1)
 #define ENTRADA_SIN_ASIGNAR ((t_direccion)-1)
-
-typedef uint64_t t_direccion;
 
 typedef struct {
     t_direccion pagina;
@@ -15,14 +14,14 @@ typedef struct {
 
 typedef enum {
     // Ni de casualidad quiero que el valor indefinido no sea 0
-    TLB_INDEFINIDO = 0,
-    TLB_FIFO,
-    TLB_LRU
-} AlgoritmoDeReemplazo;
+    ALG_TLB_INDEFINIDO = 0,
+    ALG_TLB_FIFO,
+    ALG_TLB_LRU
+} AlgoritmoDeReemplazoPagina;
 
 typedef struct {
     unsigned n_entradas;
-    AlgoritmoDeReemplazo algoritmo;
+    AlgoritmoDeReemplazoPagina algoritmo;
     EntradaTLB *entradas;
 } TLB;
 

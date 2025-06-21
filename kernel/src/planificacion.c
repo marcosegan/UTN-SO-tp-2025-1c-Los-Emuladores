@@ -4,6 +4,9 @@
 
 #include "planificacion.h"
 
+//#define PLANIFICACION
+#ifdef PLANIFICACION
+
 t_list* cola_new = NULL;
 t_list* cola_ready = NULL;
 t_list* cola_susp_ready = NULL;
@@ -159,3 +162,5 @@ PCB* obtener_siguiente_ready_srt(PCB* proceso_actual) {
     // Liberar si corresponde
     free(respuesta);
 }*/
+
+#endif

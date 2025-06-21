@@ -7,6 +7,9 @@
 
 #include <utils/serializacion.h>
 
+// Para las direcciones de memoria
+typedef uint64_t t_direccion;
+
 //Enum que representa los distintos tipos de mensajes o estructuras que se pueden enviar.
 //Cada código identifica un tipo de dato o solicitud distinta en el protocolo de comunicación.
 typedef enum {

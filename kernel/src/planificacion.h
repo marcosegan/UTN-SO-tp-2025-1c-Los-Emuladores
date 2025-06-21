@@ -12,11 +12,11 @@
 #include "kernel_pcb.h"
 
 extern t_list cola_new;  //Cola para los procesos en NEW
-extern t_listcola_ready;  //Cola para los procesos en READY
+extern t_list cola_ready;  //Cola para los procesos en READY
 
 //Planificacion Largo Plazo:
 void encolar_new_fifo(PCB pcb);
-void encolar_new_pmcp(PCBpcb);
+void encolar_new_pmcp(PCB pcb);
 void mover_a_ready();
 
 //Planifiacion Corto Plazo:

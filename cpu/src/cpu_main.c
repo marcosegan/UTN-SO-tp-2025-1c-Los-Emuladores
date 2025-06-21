@@ -64,7 +64,8 @@ int main(int argc, char* argv[]) {
     { // Por qué tan tryhard
         const char *algoritmo_reemplazo = config_get_string_value(config, "REEMPLAZO_TLB");
         static const char *str_algoritmos_aceptados[] = { "FIFO", "LRU" };
-        static const AlgoritmoDeReemplazo enum_algoritmos_aceptados[] = { TLB_FIFO, TLB_LRU };
+        static const AlgoritmoDeReemplazoPagina enum_algoritmos_aceptados[]
+            = { ALG_TLB_FIFO, ALG_TLB_LRU };
 
         bool encontrado = false;
         for (unsigned i = 0; i < TAMANIO_ARRAY(str_algoritmos_aceptados); i++) {
