@@ -2,6 +2,7 @@
 #define MEMORIA_INIT_H_
 
 #include <utils/hello.h>
+#include "pseudocodigo.h"
 
 //CONFIG
 typedef struct {
@@ -22,11 +23,14 @@ typedef struct {
     bool* marcos_ocupados;
     int cantidad_marcos;
     t_memoria_config config;
-} EstadoMemoria;
+
+    ArrayProgramas programas;
+    pthread_mutex_t mutex;
+} Memoria;
 
 // MEMORIA Y MARCOS
-void memoria_inicializar(EstadoMemoria *estado);
-void memoria_destruir(EstadoMemoria *estado);
+void memoria_inicializar(Memoria *estado);
+void memoria_destruir(Memoria *estado);
 
 //NUEVO de kernel responder si hay espacio
 void memoria_iniciar_servidor(const char* puerto_escucha);

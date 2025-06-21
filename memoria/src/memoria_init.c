@@ -35,7 +35,7 @@ static void memoria_liberar_config(t_memoria_config* config) {
 }
 
 // estructura de memoria mock (para ckeckpoit 2 sin tablas)
-void memoria_inicializar(EstadoMemoria *mem) {
+void memoria_inicializar(Memoria *mem) {
 
     mem->memoria_real = NULL;
     mem->marcos_ocupados = NULL;
@@ -63,7 +63,7 @@ void memoria_inicializar(EstadoMemoria *mem) {
 }
 
 //libero memoria
-void memoria_destruir(EstadoMemoria *mem) {
+void memoria_destruir(Memoria *mem) {
     free(mem->memoria_real);
     free(mem->marcos_ocupados);
 

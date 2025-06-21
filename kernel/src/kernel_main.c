@@ -5,6 +5,12 @@
 #include <ctype.h>
 
 #include "argumentos.h"
+#include "kernel_pcb.h"
+
+typedef struct {
+    PCB *pcb;
+    pthread_mutex_t mutex;
+} CompartidosKernel;
 
 //Se verifica que el String es un numero natural recorriendolo todo y verificando que este solo compuesto de numeros:
 bool stringEsNumeroNatural(const char *str) {
@@ -16,33 +22,42 @@ bool stringEsNumeroNatural(const char *str) {
     return true;
 }
 
-//Esta función recibe el ID de la CPU que se conecta al Kernel, lo guarda  y lo muestra por log:
-void comunicacion_cpu(t_socket socket_cpu)
-{
-    unsigned identificador = -1;
+// Esta función recibe el ID de la CPU que se conecta al Kernel, lo guarda  y lo muestra por log:
+int handshake_inicial_cpu(t_socket socket_cpu) {
+    unsigned identificador;
 
     char *orden = recibir_string(socket_cpu);
+    if (orden == NULL)
+        return -1;
 
     char *token = strtok(orden, " ");
 
-    if (!strcmp(token, "ID")) {
+    if (strcmp(token, "ID"))
+        return -1;
 
-        token = strtok(NULL, " \n");
-        if (stringEsNumeroNatural(token)) {
-            identificador = atoi(token);
-        }
-
-        log_debug(logger, "CPU conectado - Identificador: %d", identificador);
-
+    token = strtok(NULL, " \n");
+    if (!stringEsNumeroNatural(token)) {
+        log_error(logger, "identificador de CPU no válido: %s", token);
+        return -1;
     }
+    identificador = atoi(token);
 
+    log_debug(logger, "CPU conectado - Identificador: %d", identificador);
+    return identificador;
 }
 
 //Se ejecuta un hilo para atender a una CPU:
 void *hilo_atender_cpu (void *arg) {
     HiloDeRespuesta *hilo = arg;
+    CompartidosKernel *const compartido = hilo->datos_compartidos;
 
-    comunicacion_cpu(hilo->cliente);
+    unsigned identificador = handshake_inicial_cpu(hilo->cliente);
+    if (identificador == -1) // ERROR
+        goto limpieza;
+
+    enviar_pid_y_pc(hilo->cliente, &compartido->pcb->proceso);
+
+limpieza:
     close(hilo->cliente);
     return NULL;
 }
@@ -76,14 +91,12 @@ void *hilo_atender_io (void *arg) {
     return NULL;
 }
 
-void enviar_pseudocodigo(t_socket sock_memoria, char *filename)
+void enviar_pseudocodigo(t_socket sock_memoria, const struct pid_y_pc *proceso, const char *filename)
 {
     t_buffer contenidos = abrir_archivo_readonly(filename);
-    log_trace(logger, "contenidos: \n%*s\n", contenidos.size, (char*)contenidos.stream);
-
     enviar_string(sock_memoria, "PSEUDOCODIGO");
+    enviar_pid_y_pc(sock_memoria, proceso);
     enviar_bytes_con_tamanio(sock_memoria, contenidos.stream, &contenidos.size);
-
     cerrar_archivo(&contenidos);
 }
 
@@ -96,6 +109,10 @@ int main(int argc, char* argv[]) {
     iniciar_logger("kernel.log","KERNEL", config_get_string_value(config, "LOG_LEVEL"));
     log_debug(logger, "Módulo Kernel iniciado");
 
+    CompartidosKernel compartido;
+    compartido.pcb = crear_pcb(generar_pid(), args.tamanio_proceso, 1.0);
+    pthread_mutex_init(&compartido.mutex, NULL);
+
 
     // Iniciar el servidor que recibe y atiende las conexiones de las CPU
     ServidorMultihilo servidor_cpu;
@@ -103,7 +120,8 @@ int main(int argc, char* argv[]) {
         char* puerto_cpu = config_get_string_value(config, "PUERTO_ESCUCHA_DISPATCH");
         servidor_cpu = (ServidorMultihilo) {
             .socket = crear_socket_servidor(puerto_cpu),
-            .funcion_handler = hilo_atender_cpu
+            .funcion_handler = hilo_atender_cpu,
+            .datos_compartidos = &compartido
         };
     }
     crear_servidor_multihilo(&servidor_cpu);
@@ -120,7 +138,6 @@ int main(int argc, char* argv[]) {
     }
     crear_servidor_multihilo(&servidor_io);
 
-
     // Kernel como cliente de la Memoria
     t_socket socket_cliente_memoria;
     {
@@ -130,7 +147,15 @@ int main(int argc, char* argv[]) {
     }
     enviar_string(socket_cliente_memoria, "HOLA SOY KERNEL");
 
-    enviar_pseudocodigo(socket_cliente_memoria, args.archivo_pseudocodigo);
+    // Cómo hacemos para llegar al socket de la CPU??
+    //
+    // Hay varias CPU conectadas, y hay que elegir una que esté libre.
+    //
+    // ¿¿Pero cómo??
+    //
+    // Semáforos, no?? :D
+
+    enviar_pseudocodigo(socket_cliente_memoria, &compartido.pcb->proceso, args.archivo_pseudocodigo);
 
     // Esperar a que finalicen los hilos. Ellos deberían encargarse de cerrar sus
     // conexiones
@@ -138,6 +163,8 @@ int main(int argc, char* argv[]) {
     error = pthread_join(servidor_cpu.hilo_principal, NULL);
     error = pthread_join(servidor_io.hilo_principal, NULL);
 
+    destruir_pcb(compartido.pcb);
+    pthread_mutex_destroy(&compartido.mutex);
 
     log_debug(logger, "Módulo Kernel finalizado");
     log_destroy(logger);
