@@ -113,7 +113,16 @@ int main(int argc, char* argv[]) {
         char *handshake = string_from_format("HOLA SOY CPU %i", cpu.identificador);
         enviar_string(cpu.socket_memoria, handshake);
         free(handshake);
+
+        uint8_t stream[sizeof(cpu.paginacion)];
+        recibir_bytes(cpu.socket_memoria, &stream, sizeof(stream));
+
+        t_tamanio offset = 0;
+        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.cantidad_niveles, sizeof(cpu.paginacion.cantidad_niveles));
+        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.entradas_por_tabla, sizeof(cpu.paginacion.entradas_por_tabla));
+        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.tamanio_pagina, sizeof(cpu.paginacion.tamanio_pagina));
     }
+
     // Conexiones establecidas
 
     ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &cpu.ejecucion);

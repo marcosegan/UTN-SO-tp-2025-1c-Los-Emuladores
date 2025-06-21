@@ -50,4 +50,8 @@ respuesta_cpu* recibir_respuesta_de_cpu(t_socket socket_dispatch);
 ssize_t recibir_pid_y_pc(t_socket socket, struct pid_y_pc *proceso);
 void enviar_pid_y_pc(t_socket socket, const struct pid_y_pc *proceso);
 
+typedef struct {
+    uint32_t tamanio_pagina, entradas_por_tabla, cantidad_niveles;
+} OpcionesDePaginacion;
+
 #endif

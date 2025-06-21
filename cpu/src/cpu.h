@@ -5,6 +5,7 @@
 #define CPU_H_
 
 #include <utils/base.h>
+#include <utils/comunicaciones.h> // OpcionesDePaginacion
 #include <utils/pcb.h> // struct pid_y_pc
 #include <utils/sockets.h>
 
@@ -14,7 +15,7 @@ typedef struct {
     unsigned identificador;
     struct pid_y_pc ejecucion;
     t_socket socket_kernel, socket_memoria;
-    uint32_t niveles_paginas;
+    OpcionesDePaginacion paginacion;
     TLB tlb;
 } CPU;
 
