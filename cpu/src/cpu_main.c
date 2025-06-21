@@ -90,21 +90,25 @@ int main(int argc, char* argv[]) {
     }
     // Conexiones establecidas
 
-    struct pid_y_pc proceso;
-    ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &proceso);
+    ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &cpu.ejecucion);
     if (!recibidos) {
         log_error(logger, "Conexión con kernel cerrada");
     }
-    log_debug(logger, "PID: %u, PC: %x", proceso.pid, proceso.pc);
+    log_debug(logger, "PID: %u, PC: %x", cpu.ejecucion.pid, cpu.ejecucion.pc);
 
     // Ciclo de instrucción
     while (true) {
 
         // Fetch
-        char *instruccion = pedir_instruccion(cpu.socket_memoria, &proceso);
+        char *instruccion = pedir_instruccion(cpu.socket_memoria, &cpu.ejecucion);
         if (instruccion == NULL) {
             log_error(logger, "Conexión con memoria cerrada");
             break;
+        }
+        if (string_starts_with(instruccion, "ERROR")) {
+            // Fingir demencia y esperar que la próxima salga mejor
+            usleep(100*1000);
+            continue;
         }
         log_trace(logger, "instrucción recibida: %s", instruccion);
 
