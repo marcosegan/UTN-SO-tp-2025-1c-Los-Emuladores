@@ -73,40 +73,85 @@ void instruccion_write(CPU *restrict cpu, char *operandos[]) {
     const t_direccion dir_logica = atoll(operandos[0]);
     const uint32_t tamanio_pagina = cpu->paginacion.tamanio_pagina;
 
+    // Ningún operando contiene espacios, por cómo llegan los datos a la función.
+    const char *datos_a_escribir = operandos[1];
+    size_t tamanio_datos_a_escribir = strlen(datos_a_escribir);
+
+    // Divido los datos a escribir en páginas completas y páginas parciales
+    // (fragmentadas internamente)
+    //
+    // OJO: No tuve en cuenta el desplazamiento inicial
+    const unsigned paginas_completas_a_escribir =
+        tamanio_datos_a_escribir / tamanio_pagina;
+
+    const unsigned datos_en_ultima_pagina =
+        tamanio_datos_a_escribir % tamanio_pagina;
+
     const t_direccion nro_pagina =
         calcular_nro_pagina(dir_logica, tamanio_pagina);
+
     const t_direccion desplazamiento =
         calcular_desplazamiento(dir_logica, tamanio_pagina);
 
-    size_t indice_entrada = buscar_entrada_en_cache(&cpu->cache, nro_pagina);
-    if (indice_entrada != ENTRADA_CACHE_NO_ENCONTRADA) {
-        uint8_t *pagina =
-            pagina_de_la_entrada(&cpu->cache, indice_entrada, tamanio_pagina);
-
-        pagina += desplazamiento;
-
-        // Algo se le escribirá a la página xD
-        (void)pagina[0];
+    // Escribir todas las páginas completas posibles
+    for (unsigned i = 0; i < paginas_completas_a_escribir; i++) {
+        actualizar_pagina_completa(cpu, nro_pagina, datos_a_escribir+i*tamanio_pagina);
     }
-    else {
-        t_direccion dir_fisica = direccion_logica_a_fisica(cpu, dir_logica);
-
-        // Acceso a espacio de usuario
-        enviar_string(cpu->socket_memoria, "ESCRIBIR");
-        enviar_bytes(cpu->socket_memoria, &dir_fisica, sizeof(dir_fisica));
+    // Luego escribir byte por byte si la última página está fragmentada
+    for (unsigned desplazamiento = 0; desplazamiento < datos_en_ultima_pagina; desplazamiento++) {
+        const t_direccion dir_fisica = (nro_pagina+paginas_completas_a_escribir)*tamanio_pagina+desplazamiento;
+        const char *palabra = datos_a_escribir+paginas_completas_a_escribir*tamanio_pagina+desplazamiento;
+        escribir_en_espacio_de_usuario(cpu, dir_fisica, palabra);
     }
-
-    return;
 }
 
+// Todo este código es muy parecido al de WRITE, así que seguramente lo una más adelante
 void instruccion_read(CPU *restrict cpu, char *operandos[]) {
     log_trace(logger, "Ejecutando READ %s %s", operandos[0], operandos[1]);
     usleep(DELAY_INSTRUCCIONES);
 
     const t_direccion dir_logica = atoll(operandos[0]);
-    t_direccion dir_fisica = direccion_logica_a_fisica(cpu, dir_logica);
+    const unsigned tamanio_datos = atoll(operandos[1]);
 
-    return;
+    // LOL voy a tener que hacer todo el quilombo de conversión solo para el log???
+    const t_direccion dir_fisica = dir_logica;
+
+    const uint32_t tamanio_pagina = cpu->paginacion.tamanio_pagina;
+
+    const t_direccion nro_pagina =
+        calcular_nro_pagina(dir_logica, tamanio_pagina);
+
+    const t_direccion desplazamiento =
+        calcular_desplazamiento(dir_logica, tamanio_pagina);
+
+    const unsigned paginas_completas_a_leer =
+        tamanio_datos / tamanio_pagina;
+
+    const unsigned datos_en_ultima_pagina =
+        tamanio_datos % tamanio_pagina;
+
+    // Caracter extra para el '\0'
+    char *datos_a_leer = malloc_o_abort(tamanio_datos+1);
+
+    // Leer todas las páginas completas posibles
+    for (unsigned i = 0; i < paginas_completas_a_leer; i++) {
+        leer_pagina_completa(cpu, nro_pagina, datos_a_leer+i*tamanio_pagina);
+    }
+    // Luego leer byte por byte si la última página está fragmentada
+    for (unsigned desplazamiento = 0; desplazamiento < datos_en_ultima_pagina; desplazamiento++) {
+        const t_direccion dir_fisica = (nro_pagina+paginas_completas_a_leer)*tamanio_pagina+desplazamiento;
+        char *palabra = datos_a_leer+paginas_completas_a_leer*tamanio_pagina+desplazamiento;
+        leer_en_espacio_de_usuario(cpu, dir_fisica, palabra);
+    }
+
+    datos_a_leer[tamanio_datos] = '\0';
+
+    log_info(logger,
+        "PID: %u - Acción: LEER - Dirección Física: %lu - Valor: %s",
+        cpu->ejecucion.pid, dir_fisica, datos_a_leer
+    );
+
+    free(datos_a_leer);
 }
 
 void instruccion_goto(CPU *restrict cpu, char *operandos[]) {
