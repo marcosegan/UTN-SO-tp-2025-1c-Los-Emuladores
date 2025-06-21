@@ -2,7 +2,7 @@
 
 #include <utils/hello.h>
 
-PCB* crear_pcb(unsigned pid, unsigned tamanio_proceso) {
+PCB* crear_pcb(unsigned pid, unsigned tamanio_proceso, double estimacion_inicial) {
     PCB* nuevo_pcb = malloc(sizeof(PCB)); // Le asignamos memoria al PCB del nuevo proceso y se tiene que liberar al finalizar un proceso
 
     if (nuevo_pcb == NULL) {
@@ -13,6 +13,8 @@ PCB* crear_pcb(unsigned pid, unsigned tamanio_proceso) {
     nuevo_pcb->proceso.pid = pid; //Asignamos al PCB del nuevo proceso un pid
     nuevo_pcb->proceso.pc = 0; //Inicializás el contador del PCB en 0
     nuevo_pcb->tamanio_proceso = tamanio_proceso;
+    nuevo_pcb->estimacion_rafaga = estimacion_inicial;
+    nuevo_pcb->rafaga_real_anterior = 0;
 
     // Inicializamos métricas en 0:
     memset(&nuevo_pcb->metricas_estado, 0, sizeof(nuevo_pcb->metricas_estado));

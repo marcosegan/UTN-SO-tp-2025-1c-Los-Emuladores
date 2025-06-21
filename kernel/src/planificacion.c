@@ -81,16 +81,61 @@ void mover_a_ready() {
 
 //Planificacion Corto Plazo:
 
-PCB* obtener_siguiente_ready() {
-    if (cola_ready != NULL && list_size(cola_ready) > 0) {
-        PCB* pcb = list_remove(cola_ready, 0); //Sacamos el primero (FIFO)
+PCB* obtener_siguiente_ready_fifo() {
+    if (cola_ready != NULL && !list_is_empty(cola_ready)) {
+        PCB* pcb = list_remove(cola_ready, 0); //Sacamos el primero de la cola de ready
         return pcb;
     } else {
         return NULL;
     }
 }
 
-void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kernel) {
+PCB* obtener_siguiente_ready_sjf() {
+    if (cola_ready == NULL || list_is_empty(cola_ready)) {
+        return NULL;
+    }
+
+    int indice_min = 0;
+    double min_estimacion = ((PCB*) list_get(cola_ready, 0))->estimacion_rafaga;
+
+    for (int i = 1; i < list_size(cola_ready); i++) {
+        PCB* pcb = list_get(cola_ready, i);
+        if (pcb->estimacion_rafaga < min_estimacion) {
+            min_estimacion = pcb->estimacion_rafaga;
+            indice_min = i;
+        }
+    }
+
+    return list_remove(cola_ready, indice_min);
+}
+
+PCB* obtener_siguiente_ready_srt(PCB* proceso_actual) {
+    if (cola_ready == NULL || list_is_empty(cola_ready)) {
+        return proceso_actual; 
+    }
+
+    PCB* menor = proceso_actual;
+
+    double min_estimacion;
+    if (proceso_actual != NULL) {
+        min_estimacion = proceso_actual->estimacion_rafaga;
+    } else {
+        min_estimacion = ((PCB*) list_get(cola_ready, 0))->estimacion_rafaga;
+    }
+
+    for (int i = 0; i < list_size(cola_ready); i++) {
+        PCB* pcb = list_get(cola_ready, i);
+        if (pcb->estimacion_rafaga < min_estimacion) {
+            min_estimacion = pcb->estimacion_rafaga;
+            menor = pcb;
+        }
+    }
+
+    return menor;
+}
+
+//falta terminar
+/*void mover_a_exec(t_socket socket_dispatch, t_socket socket_kernel) { 
     //Obtenemos el proximo proceso a ejecutar
     PCB* pcb = obtener_siguiente_ready();
     if (pcb == NULL) {
@@ -113,4 +158,4 @@ void planificar_corto_plazo_fifo(t_socket socket_dispatch, t_socket socket_kerne
 
     // Liberar si corresponde
     free(respuesta);
-}
+}*/
