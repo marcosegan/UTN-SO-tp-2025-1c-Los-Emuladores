@@ -13,9 +13,12 @@ DEP_UTILS =$(shell find utils/src -iregex ".*\.c\|.*\.h")
 
 TARGET=debug
 
-.PHONY: all
+.PHONY: all run
 
 all: $(CPU) $(IO) $(KERNEL) $(MEMORIA)
+
+run: all
+	./run.sh
 
 borrar_logs:
 	find -iname '*.log' -exec rm -v \{\} \;

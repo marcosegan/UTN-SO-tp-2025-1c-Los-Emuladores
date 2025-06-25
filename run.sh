@@ -22,7 +22,7 @@ RUN_IO=1
 RUN_KERNEL=1
 RUN_MEMORIA=1
 
-CANTIDAD_CPUS=4
+CANTIDAD_CPUS=2
 
 SALIDA_CPU=/dev/stdout
 SALIDA_IO=/dev/stdout
@@ -119,7 +119,7 @@ for arg in "$@" ; do
 "Uso: %s [opciones..]\n"\
 "  OPCIONES Y VALORES PREDETERMINADOS:\n"\
 "     -borrar-logs                    Borrar todos los logs antes de iniciar\n"\
-"     -cpus=4                         Cantidad de CPUs a simular\n"\
+"     -cpus=2                         Cantidad de CPUs a simular\n"\
 "     -modulos=cpu,io,kernel,memoria  Elegir los módulos que se ejecutan (tener en cuenta que todos dependen entre sí)\n"\
 "     -mostrar=cpu,io,kernel,memoria  Filtra los logs que se muestran en consola (no afecta a los archivos .log)\n"\
             "$0" \
