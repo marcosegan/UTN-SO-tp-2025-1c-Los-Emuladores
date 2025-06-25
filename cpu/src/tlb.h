@@ -4,12 +4,13 @@
 #include <utils/base.h>
 #include <utils/comunicaciones.h>
 
-#define MARCO_NO_ENCONTRADO ((t_direccion)-1)
+#define TLB_MISS ((unsigned)-1)
 #define ENTRADA_SIN_ASIGNAR ((t_direccion)-1)
 
 typedef struct {
     t_direccion pagina;
     t_direccion marco;
+    int64_t lru_tiempo_ultimo_uso;
 } EntradaTLB;
 
 typedef enum {
@@ -21,13 +22,24 @@ typedef enum {
 
 typedef struct {
     unsigned n_entradas;
+    unsigned n_entradas_en_uso;
+    unsigned fifo_proxima_entrada_libre;
     AlgoritmoDeReemplazoPagina algoritmo;
     EntradaTLB *entradas;
 } TLB;
 
-t_direccion buscar_en_tlb(t_direccion n_pagina, const TLB *tlb);
-t_direccion init_tlb(TLB *tlb);
-void insertar_en_tlb(TLB *tlb, t_direccion pagina, t_direccion marco);
-void quitar_de_tlb(TLB *tlb, t_direccion pagina);
+void inicializar_tlb(TLB *restrict tlb, t_config *restrict config, const char *archivo_cfg);
+
+/*
+ * Busca una entrada que coincida con el número de página dado.
+ * Retorna un índice hacia tlb->entradas, o TLB_MISS si no existe tal entrada.
+ */
+unsigned buscar_en_tlb(const TLB *tlb, t_direccion n_pagina);
+
+// Reacciona a un TLB Hit. Retorna el número de marco correspondiente
+t_direccion tlb_hit(TLB *tlb, unsigned indice_entrada, int64_t timestamp);
+
+// Reacciona a un TLB Miss, aplicando el reemplazo necesario.
+void tlb_miss(TLB *tlb, t_direccion pagina, t_direccion marco, int64_t timestamp);
 
 #endif

@@ -51,38 +51,14 @@ void ejecutar(char *instruccion, const struct instruccion *inst, CPU *restrict c
 
 int main(int argc, char* argv[]) {
 
-    CPU cpu = {};
     static char *archivo_cfg = "cpu.cfg";
+
+    CPU cpu = {};
     t_config *config = iniciar_config(archivo_cfg);
 
+    // Inicializar CPU
     cpu.identificador = obtener_identificador(argc, argv);
-
-    {
-        const char *n_entradas = config_get_string_value(config, "ENTRADAS_TLB");
-        cpu.tlb.n_entradas = atol(n_entradas);
-    }
-    { // Por qué tan tryhard
-        const char *algoritmo_reemplazo = config_get_string_value(config, "REEMPLAZO_TLB");
-        static const char *str_algoritmos_aceptados[] = { "FIFO", "LRU" };
-        static const AlgoritmoDeReemplazoPagina enum_algoritmos_aceptados[]
-            = { ALG_TLB_FIFO, ALG_TLB_LRU };
-
-        bool encontrado = false;
-        for (unsigned i = 0; i < TAMANIO_ARRAY(str_algoritmos_aceptados); i++) {
-            if (!strcmp(algoritmo_reemplazo, str_algoritmos_aceptados[i])) {
-                cpu.tlb.algoritmo = enum_algoritmos_aceptados[i];
-                encontrado = true;
-                break;
-            }
-        }
-        if (!encontrado) {
-            log_error(logger,
-                    "%s: Valor desconocido: REEMPLAZO_TLB=%s",
-                    archivo_cfg, algoritmo_reemplazo
-                    );
-            exit(EXIT_FAILURE);
-        }
-    }
+    inicializar_tlb(&cpu.tlb, config, archivo_cfg);
 
     char *nombre_cpu = string_from_format("CPU %i", cpu.identificador);
 
@@ -115,13 +91,21 @@ int main(int argc, char* argv[]) {
         enviar_string(cpu.socket_memoria, handshake);
         free(handshake);
 
-        uint8_t stream[sizeof(cpu.paginacion)];
+        uint8_t stream[
+            sizeof(cpu.paginacion.cantidad_niveles) +
+            sizeof(cpu.paginacion.entradas_por_tabla) +
+            sizeof(cpu.paginacion.tamanio_pagina)
+        ];
         recibir_bytes(cpu.socket_memoria, &stream, sizeof(stream));
 
         t_tamanio offset = 0;
         tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.cantidad_niveles, sizeof(cpu.paginacion.cantidad_niveles));
         tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.entradas_por_tabla, sizeof(cpu.paginacion.entradas_por_tabla));
         tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.tamanio_pagina, sizeof(cpu.paginacion.tamanio_pagina));
+    }
+    {
+        const unsigned nro_entradas = config_get_int_value(config, "ENTRADAS_CACHE");
+        crear_cache(&cpu.cache, nro_entradas, cpu.paginacion.tamanio_pagina);
     }
 
     // Conexiones establecidas

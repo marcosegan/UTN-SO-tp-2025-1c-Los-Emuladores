@@ -4,13 +4,15 @@
 #include <utils/base.h>
 #include <utils/comunicaciones.h>
 
-#define ENTRADA_CACHE_NO_ENCONTRADA ((size_t)-1)
+#define CACHE_MISS ((unsigned)-1)
 
 typedef struct {
     t_direccion pagina;
     unsigned indice_a_contenido;
-    // ??
-    bool activada;
+    struct {
+        bool bit_uso : 1;
+        bool bit_modificado : 1;
+    };
 } EntradaCache;
 
 typedef enum {
@@ -21,22 +23,31 @@ typedef enum {
 } AlgoritmoDeReemplazoCache;
 
 typedef struct {
-    AlgoritmoDeReemplazoCache algoritmo;
     unsigned n_entradas;
+    unsigned puntero;
+    unsigned n_entradas_en_uso;
+    AlgoritmoDeReemplazoCache algoritmo;
     EntradaCache *entradas;
     // Puntero a buffer de tamaño n_entradas*tamanio_pagina
     void *paginas;
 } CacheDePaginas;
 
-void crear_cache(CacheDePaginas *cache, size_t n_entradas, uint32_t tamanio_pagina);
+void crear_cache(CacheDePaginas *cache, unsigned n_entradas, uint32_t tamanio_pagina);
 void destruir_cache(CacheDePaginas *cache);
 
-size_t buscar_entrada_en_cache(const CacheDePaginas *cache, t_direccion pagina);
+unsigned buscar_entrada_en_cache(const CacheDePaginas *cache, t_direccion pagina);
+
+void  *cache_hit(CacheDePaginas *cache, unsigned indice_entrada, uint32_t tamanio_pagina, bool modificado);
+
+/*
+ * El programador debe considerar cuándo escribir las páginas en el disco
+ */
+void *cache_miss(CacheDePaginas *cache, t_direccion nro_pagina, uint32_t tamanio_pagina, bool modificado);
 
 /*
  * Retorna el marco de página buscado, el indice_entrada debe ser válido, y no
  * está definido qué pasa si no es válido.
  */
-void *pagina_de_la_entrada(const CacheDePaginas *cache, size_t indice_entrada, uint32_t tamanio_pagina);
+void *pagina_de_la_entrada(const CacheDePaginas *cache, unsigned indice_entrada, uint32_t tamanio_pagina);
 
 #endif

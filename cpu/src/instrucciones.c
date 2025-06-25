@@ -93,6 +93,14 @@ void instruccion_write(CPU *restrict cpu, char *operandos[]) {
     const t_direccion desplazamiento =
         calcular_desplazamiento(dir_logica, tamanio_pagina);
 
+    /*
+    // Luego escribir byte por byte si la última página está fragmentada
+    for (unsigned desplazamiento = 0; desplazamiento < datos_en_ultima_pagina; desplazamiento++) {
+        const t_direccion dir_fisica = (nro_pagina+paginas_completas_a_escribir)*tamanio_pagina+desplazamiento;
+        const char *palabra = datos_a_escribir+paginas_completas_a_escribir*tamanio_pagina+desplazamiento;
+        escribir_en_espacio_de_usuario(cpu, dir_fisica, palabra);
+    }
+    //*/
     // Escribir todas las páginas completas posibles
     for (unsigned i = 0; i < paginas_completas_a_escribir; i++) {
         actualizar_pagina_completa(cpu, nro_pagina, datos_a_escribir+i*tamanio_pagina);
