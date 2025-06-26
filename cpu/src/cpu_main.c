@@ -104,11 +104,13 @@ int main(int argc, char* argv[]) {
         tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.tamanio_pagina, sizeof(cpu.paginacion.tamanio_pagina));
     }
     {
-        const unsigned nro_entradas = config_get_int_value(config, "ENTRADAS_CACHE");
+        const unsigned nro_entradas = config_get_long_value(config, "ENTRADAS_CACHE");
         crear_cache(&cpu.cache, nro_entradas, cpu.paginacion.tamanio_pagina);
     }
 
     // Conexiones establecidas
+
+    cpu.timer = temporal_create();
 
     ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &cpu.ejecucion);
     if (!recibidos) {
@@ -160,6 +162,8 @@ int main(int argc, char* argv[]) {
     // Cerrar conexiones
     close(cpu.socket_kernel);
     close(cpu.socket_memoria);
+
+    temporal_destroy(cpu.timer);
 
     log_debug(logger, "Módulo %s finalizado", nombre_cpu);
     free(nombre_cpu);

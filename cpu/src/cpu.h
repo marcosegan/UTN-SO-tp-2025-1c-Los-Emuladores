@@ -19,6 +19,7 @@ typedef struct {
     OpcionesDePaginacion paginacion;
     CacheDePaginas cache;
     TLB tlb;
+    t_temporal *timer;
 } CPU;
 
 #endif

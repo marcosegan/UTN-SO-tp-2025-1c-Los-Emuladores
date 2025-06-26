@@ -21,9 +21,6 @@ void crear_cache(CacheDePaginas *cache, unsigned n_entradas, uint32_t tamanio_pa
 
     // Reservo la segunda región para las páginas
     cache->paginas = (void*)buffer;
-
-    // Desactivo todas las entradas
-    memset(cache->entradas, 0x00, n_entradas*sizeof(EntradaCache));
 }
 
 void destruir_cache(CacheDePaginas *cache) {
@@ -39,12 +36,9 @@ void destruir_cache(CacheDePaginas *cache) {
 
 void *cache_hit(CacheDePaginas *cache, unsigned indice_entrada, uint32_t tamanio_pagina, bool modificado) {
 
-    if (cache->algoritmo == ALG_CACHE_CLOCK) {
-
-    }
-    else if (cache->algoritmo == ALG_CACHE_CLOCK_M) {
-
-    }
+    // En CLOCK, este valor simplemente se ignora
+    cache->entradas[indice_entrada].bit_modificado = modificado;
+    cache->entradas[indice_entrada].bit_uso = true;
 
     return pagina_de_la_entrada(cache, indice_entrada, tamanio_pagina);
 }

@@ -16,12 +16,12 @@ static inline t_direccion calcular_desplazamiento(t_direccion dir_logica, t_dire
     return dir_logica % tamanio_pagina;
 }
 
-t_direccion direccion_logica_a_fisica(const CPU *cpu, t_direccion dir);
+t_direccion direccion_logica_a_fisica(CPU *cpu, t_direccion dir);
 
 void actualizar_pagina_completa(CPU *cpu, t_direccion nro_pagina, const void *datos);
-void escribir_en_espacio_de_usuario(const CPU *cpu, t_direccion dir_fisica, const void *palabra);
+void escribir_en_espacio_de_usuario(CPU *cpu, t_direccion dir_logica, const void *palabra);
 
 void leer_pagina_completa(CPU *cpu, t_direccion nro_pagina, void *datos);
-void leer_en_espacio_de_usuario(const CPU *cpu, t_direccion dir_fisica, void *palabra);
+void leer_en_espacio_de_usuario(CPU *cpu, t_direccion dir_logica, void *palabra);
 
 #endif

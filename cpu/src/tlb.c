@@ -3,7 +3,7 @@
 void inicializar_tlb(
         TLB *restrict tlb, t_config *restrict config, const char *archivo_cfg)
 {
-    tlb->n_entradas = atol(config_get_string_value(config, "ENTRADAS_TLB"));
+    tlb->n_entradas = config_get_long_value(config, "ENTRADAS_TLB");
     tlb->entradas = calloc_o_abort(tlb->n_entradas, sizeof(EntradaTLB));
     tlb->n_entradas_en_uso = 0;
 
@@ -48,9 +48,7 @@ static unsigned tiempo_minimo(const TLB *tlb) {
 
     unsigned i_min = 0;
 
-    // Algún valor que sea pequeñísimo (?)
-    // TODO: ¿Cuál es el mínimo timestamp?
-    int64_t t_min = 0;
+    int64_t t_min = INT64_MAX;
 
     for (unsigned i = 0; i < tlb->n_entradas_en_uso; i++) {
         const int64_t t = tlb->entradas[i].lru_tiempo_ultimo_uso;
@@ -93,7 +91,7 @@ void tlb_miss(TLB *tlb, t_direccion pagina, t_direccion marco, int64_t timestamp
         tlb->n_entradas_en_uso++;
 }
 
-unsigned buscar_en_tlb(const TLB *tlb, t_direccion n_pagina) {
+unsigned buscar_entrada_en_tlb(const TLB *tlb, t_direccion n_pagina) {
     for (unsigned i = 0; i < tlb->n_entradas_en_uso; i++) {
         if (tlb->entradas[i].pagina == n_pagina) {
             return i;

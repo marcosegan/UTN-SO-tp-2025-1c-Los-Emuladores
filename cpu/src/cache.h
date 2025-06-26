@@ -23,6 +23,7 @@ typedef enum {
 } AlgoritmoDeReemplazoCache;
 
 typedef struct {
+    // Cuando es 0, se toma la caché como deshabilitada (TODO)
     unsigned n_entradas;
     unsigned puntero;
     unsigned n_entradas_en_uso;
@@ -35,6 +36,9 @@ typedef struct {
 void crear_cache(CacheDePaginas *cache, unsigned n_entradas, uint32_t tamanio_pagina);
 void destruir_cache(CacheDePaginas *cache);
 
+/*
+ * Devuelve el índice dentro del array de entradas o CACHE_MISS
+ */
 unsigned buscar_entrada_en_cache(const CacheDePaginas *cache, t_direccion pagina);
 
 void  *cache_hit(CacheDePaginas *cache, unsigned indice_entrada, uint32_t tamanio_pagina, bool modificado);

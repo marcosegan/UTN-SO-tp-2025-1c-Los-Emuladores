@@ -34,7 +34,7 @@ void inicializar_tlb(TLB *restrict tlb, t_config *restrict config, const char *a
  * Busca una entrada que coincida con el número de página dado.
  * Retorna un índice hacia tlb->entradas, o TLB_MISS si no existe tal entrada.
  */
-unsigned buscar_en_tlb(const TLB *tlb, t_direccion n_pagina);
+unsigned buscar_entrada_en_tlb(const TLB *tlb, t_direccion n_pagina);
 
 // Reacciona a un TLB Hit. Retorna el número de marco correspondiente
 t_direccion tlb_hit(TLB *tlb, unsigned indice_entrada, int64_t timestamp);
