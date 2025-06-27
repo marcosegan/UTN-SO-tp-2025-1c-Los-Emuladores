@@ -37,13 +37,16 @@ void ejecutar(char *instruccion, const struct instruccion *inst, CPU *restrict c
     ptr += string_length(inst->mnemonico);
 
     char **operandos = string_split(ptr, " ");
+
+    // El primer elemento es una string vacía (¿por quéee?)
     const int cant = string_array_size(operandos)-1;
+
     if (cant != inst->operandos_esperados) {
         log_warning(logger, "Ignorando instrucción inválida: %s", instruccion);
         string_array_destroy(operandos);
         return;
     }
-    (*inst->funcion)(cpu, operandos);
+    (*inst->funcion)(cpu, operandos+1);
     cpu->ejecucion.pc++;
     string_array_destroy(operandos);
 }
@@ -132,7 +135,8 @@ int main(int argc, char* argv[]) {
             usleep(100*1000);
             continue;
         }
-        log_trace(logger, "instrucción recibida: %s", instruccion);
+        log_info(logger, "## PID: %u - FETCH - Program Counter: %u", cpu.ejecucion.pid, cpu.ejecucion.pc);
+        log_debug(logger, "instrucción recibida: %s", instruccion);
 
         // Decode / Execute
 

@@ -61,7 +61,10 @@ const struct instruccion instrucciones_aceptadas[] = {
 const size_t cantidad_instrucciones = TAMANIO_ARRAY(instrucciones_aceptadas);
 
 void instruccion_noop(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando NOOP");
+    log_info(logger,
+            "## PID: %u - Ejecutando: NOOP",
+            cpu->ejecucion.pid
+    );
     usleep(DELAY_INSTRUCCIONES);
     return;
 }
@@ -131,7 +134,10 @@ static void microop_entrada_salida(
     }
 }
 void instruccion_write(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando WRITE %s %s", operandos[0], operandos[1]);
+    log_info(logger,
+            "## PID: %u - Ejecutando: WRITE - %s - %s",
+            cpu->ejecucion.pid, operandos[0], operandos[1]
+    );
     usleep(DELAY_INSTRUCCIONES);
 
     t_direccion dir_logica = atoll(operandos[0]);
@@ -143,7 +149,10 @@ void instruccion_write(CPU *restrict cpu, char *operandos[]) {
 }
 
 void instruccion_read(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando READ %s %s", operandos[0], operandos[1]);
+    log_info(logger,
+            "## PID: %u - Ejecutando: READ - %s - %s",
+            cpu->ejecucion.pid, operandos[0], operandos[1]
+    );
     usleep(DELAY_INSTRUCCIONES);
 
     const t_direccion dir_logica = atoll(operandos[0]);
@@ -161,7 +170,10 @@ void instruccion_read(CPU *restrict cpu, char *operandos[]) {
 }
 
 void instruccion_goto(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando GOTO %s", operandos[0]);
+    log_info(logger,
+            "## PID: %u - Ejecutando: GOTO - %s",
+            cpu->ejecucion.pid, operandos[0]
+    );
     usleep(DELAY_INSTRUCCIONES);
 
     const unsigned int operando1 = atoll(operandos[0]);
@@ -175,25 +187,37 @@ void instruccion_goto(CPU *restrict cpu, char *operandos[]) {
 
 
 void syscall_io(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando IO %s %s", operandos[0], operandos[1]);
+    log_info(logger,
+            "## PID: %u - Ejecutando: IO - %s - %s",
+            cpu->ejecucion.pid, operandos[0], operandos[1]
+    );
     usleep(DELAY_INSTRUCCIONES);
     return;
 }
 
 void syscall_init_proc(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando INIT_PROC %s %s", operandos[0], operandos[1]);
+    log_info(logger,
+            "## PID: %u - Ejecutando: INIT_PROC - %s - %s",
+            cpu->ejecucion.pid, operandos[0], operandos[1]
+    );
     usleep(DELAY_INSTRUCCIONES);
     return;
 }
 
 void syscall_dump_memory(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando DUMP_MEMORY");
+    log_info(logger,
+            "## PID: %u - Ejecutando: DUMP_MEMORY",
+            cpu->ejecucion.pid
+    );
     usleep(DELAY_INSTRUCCIONES);
     return;
 }
 
 void syscall_exit(CPU *restrict cpu, char *operandos[]) {
-    log_trace(logger, "Ejecutando EXIT");
+    log_info(logger,
+            "## PID: %u - Ejecutando: EXIT",
+            cpu->ejecucion.pid
+    );
     usleep(DELAY_INSTRUCCIONES);
     return;
 }

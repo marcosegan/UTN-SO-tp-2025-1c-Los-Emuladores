@@ -32,7 +32,7 @@ static t_direccion calcular_direccion_fisica
     return nro_marco * tamanio_pagina + desplazamiento;
 }
 
-t_direccion buscar_marco_en_tabla_de_paginas(CPU *cpu, t_direccion nro_pagina) {
+static t_direccion buscar_marco_en_tabla_de_paginas(CPU *cpu, t_direccion nro_pagina) {
 
     const uint32_t cantidad_niveles = cpu->paginacion.cantidad_niveles;
     const uint32_t entradas_por_tabla = cpu->paginacion.entradas_por_tabla;
@@ -87,6 +87,8 @@ static ResultadoPagina buscar_pagina(CPU *restrict cpu, t_direccion nro_pagina, 
 
     unsigned indice_entrada = buscar_entrada_en_cache(&cpu->cache, nro_pagina);
     if (indice_entrada != CACHE_MISS) {
+        log_info(logger, "PID: %u - Cache Hit - Pagina: %lu", cpu->ejecucion.pid, nro_pagina);
+
         uint8_t *pagina = cache_hit(&cpu->cache, indice_entrada, tamanio_pagina, para_escribir);
 
         // No actualizo la TLB entonces??
@@ -94,6 +96,7 @@ static ResultadoPagina buscar_pagina(CPU *restrict cpu, t_direccion nro_pagina, 
         resultado.pagina_cache = pagina;
         return resultado;
     }
+    log_info(logger, "PID: %u - Cache Miss - Pagina: %lu", cpu->ejecucion.pid, nro_pagina);
 
     int64_t timestamp = temporal_gettime(cpu->timer);
 
@@ -103,12 +106,20 @@ static ResultadoPagina buscar_pagina(CPU *restrict cpu, t_direccion nro_pagina, 
         const unsigned entrada = buscar_entrada_en_tlb(&cpu->tlb, nro_pagina);
 
         if (entrada == TLB_MISS) {
+            log_info(logger, "PID: %u - TLB MISS - Pagina: %lu", cpu->ejecucion.pid, nro_pagina);
+
             marco = buscar_marco_en_tabla_de_paginas(cpu, nro_pagina);
             tlb_miss(&cpu->tlb, nro_pagina, marco, timestamp);
         }
         else {
+            log_info(logger, "PID: %u - TLB HIT - Pagina: %lu", cpu->ejecucion.pid, nro_pagina);
+
             marco = tlb_hit(&cpu->tlb, entrada, timestamp);
         }
+        log_info(logger,
+                "PID: %u - OBTENER MARCO - Página: %lu - Marco: %lu",
+                cpu->ejecucion.pid, nro_pagina, marco
+        );
 
         resultado.estado = ESTADO_CACHE_MISS;
         resultado.nro_marco = marco;
