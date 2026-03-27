@@ -6,18 +6,10 @@
 unsigned obtener_identificador(int argc, char* argv[]) {
     if (argc != 2) {
         fprintf(stderr, "Uso: %s [identificador]\n", *argv);
-        exit(1);
+        exit(EXIT_FAILURE);
     }
     return atoi(argv[1]);
 }
-
-void enviar_identificador(t_socket destino, unsigned identificador)
-{
-    char *orden = string_from_format("ID %u\n", identificador);
-    enviar_string(destino, orden);
-    free(orden);
-}
-
 
 char *pedir_instruccion(t_socket socket_memoria, const struct pid_y_pc *proceso) {
 
@@ -54,7 +46,7 @@ void ejecutar(char *instruccion, const struct instruccion *inst, CPU *restrict c
 
 int main(int argc, char* argv[]) {
 
-    static char *archivo_cfg = "cpu.cfg";
+    char *archivo_cfg = "cpu.cfg";
 
     CPU cpu = {};
     t_config *config = iniciar_config(archivo_cfg);
@@ -76,46 +68,14 @@ int main(int argc, char* argv[]) {
     }
     log_debug(logger, "Módulo %s iniciado", nombre_cpu);
 
-    { // Conexión a Kernel
-        char* ip_kernel = config_get_string_value(config, "IP_KERNEL");
-        char* puerto_kernel = config_get_string_value(config, "PUERTO_KERNEL_DISPATCH");
-        cpu.socket_kernel = crear_socket_cliente(ip_kernel, puerto_kernel);
-    }
-    enviar_identificador(cpu.socket_kernel, cpu.identificador);
-
-    { // Conexión a Memoria
-        char* ip_memoria = config_get_string_value(config, "IP_MEMORIA");
-        char* puerto_memoria = config_get_string_value(config, "PUERTO_MEMORIA");
-        cpu.socket_memoria = crear_socket_cliente(ip_memoria, puerto_memoria);
-    }
-
-    {
-        char *handshake = string_from_format("HOLA SOY CPU %i", cpu.identificador);
-        enviar_string(cpu.socket_memoria, handshake);
-        free(handshake);
-
-        uint8_t stream[
-            sizeof(cpu.paginacion.cantidad_niveles) +
-            sizeof(cpu.paginacion.entradas_por_tabla) +
-            sizeof(cpu.paginacion.tamanio_pagina)
-        ];
-        recibir_bytes(cpu.socket_memoria, &stream, sizeof(stream));
-
-        t_tamanio offset = 0;
-        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.cantidad_niveles, sizeof(cpu.paginacion.cantidad_niveles));
-        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.entradas_por_tabla, sizeof(cpu.paginacion.entradas_por_tabla));
-        tomar_bytes_del_stream(stream, &offset, &cpu.paginacion.tamanio_pagina, sizeof(cpu.paginacion.tamanio_pagina));
-    }
-    {
-        const unsigned nro_entradas = config_get_long_value(config, "ENTRADAS_CACHE");
-        crear_cache(&cpu.cache, nro_entradas, cpu.paginacion.tamanio_pagina);
-    }
+    conectar_kernel(&cpu, config);
+    conectar_memoria(&cpu, config);
 
     // Conexiones establecidas
 
     cpu.timer = temporal_create();
 
-    ssize_t recibidos = recibir_pid_y_pc(cpu.socket_kernel, &cpu.ejecucion);
+    ssize_t recibidos = recibir_pid_y_pc(cpu.socket_dispatch, &cpu.ejecucion);
     if (!recibidos) {
         log_error(logger, "Conexión con kernel cerrada");
     }
@@ -164,7 +124,7 @@ int main(int argc, char* argv[]) {
     }
 
     // Cerrar conexiones
-    close(cpu.socket_kernel);
+    close(cpu.socket_dispatch);
     close(cpu.socket_memoria);
 
     temporal_destroy(cpu.timer);

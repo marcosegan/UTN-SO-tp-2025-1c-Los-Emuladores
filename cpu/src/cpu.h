@@ -15,11 +15,15 @@
 typedef struct {
     unsigned identificador;
     struct pid_y_pc ejecucion;
-    t_socket socket_kernel, socket_memoria;
+    t_socket socket_dispatch, socket_interrupt, socket_memoria;
     OpcionesDePaginacion paginacion;
     CacheDePaginas cache;
     TLB tlb;
     t_temporal *timer;
 } CPU;
+
+/* NOTA: Primero inicializar todo, después abrir las conexiones */
+void conectar_kernel(CPU *cpu, t_config *config);
+void conectar_memoria(CPU *cpu, t_config *config);
 
 #endif

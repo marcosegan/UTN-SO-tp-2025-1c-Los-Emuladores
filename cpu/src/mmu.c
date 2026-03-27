@@ -184,7 +184,7 @@ void escribir_en_espacio_de_usuario(CPU *cpu, t_direccion dir_logica, const void
     const t_direccion nro_pagina = calcular_nro_pagina(dir_logica, tamanio_pagina);
     const t_direccion despl = calcular_desplazamiento(dir_logica, tamanio_pagina);
 
-    ResultadoPagina resultado = buscar_pagina(cpu, nro_pagina, false);
+    ResultadoPagina resultado = buscar_pagina(cpu, nro_pagina, true);
 
     if (resultado.estado == ESTADO_CACHE_HIT)
         resultado.pagina_cache[despl] = *(uint8_t*)palabra;

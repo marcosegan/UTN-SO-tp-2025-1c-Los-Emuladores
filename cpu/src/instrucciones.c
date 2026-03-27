@@ -165,6 +165,8 @@ void instruccion_read(CPU *restrict cpu, char *operandos[]) {
 
     datos[tamanio_datos] = '\0';
 
+    log_debug(logger, "Valor leído por READ (como cstring): %s", datos);
+
     // xD
     free(datos);
 }

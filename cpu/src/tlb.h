@@ -5,7 +5,6 @@
 #include <utils/comunicaciones.h>
 
 #define TLB_MISS ((unsigned)-1)
-#define ENTRADA_SIN_ASIGNAR ((t_direccion)-1)
 
 typedef struct {
     t_direccion pagina;
